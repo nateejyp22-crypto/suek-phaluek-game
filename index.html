@@ -452,6 +452,15 @@ i.flame{overflow:hidden;mix-blend-mode:normal;-webkit-mask:none;mask:none}i.flam
 @media (orientation:portrait){#table{background-size:auto,170% auto,150% auto,auto 100%,auto 34%,235% auto,auto,cover!important;background-position:0 0,50% 100%,42% 0,100% 100%,-32px 0,50% 50%,0 0,center!important}#table::after{background-size:235% auto}.port>.fr{inset:-10% -12% -9% -11%}}
 [data-lite] #table>s{display:none!important}[data-lite] #table::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){#table::after,#table>s{animation:none!important}}
+/* ===== lanes stand shoulder to shoulder, the hand sits under them in the middle of the screen ===== */
+@media (orientation:landscape){
+.board{container-type:size;gap:0;justify-content:center}
+.slot,.slot.ok,.slot.over,.slot.has{flex:0 1 calc((100cqh - 12px)*.7 + 15px);max-width:none}
+#bar #ult.orb{right:auto;left:calc(env(safe-area-inset-left)*.6 + 26px);bottom:30px;--s:50px}
+#hand{padding-left:var(--hl,0px)!important;padding-right:var(--hr,212px)!important}
+}
+@media (orientation:landscape) and (min-height:600px){#bar #ult.orb{right:auto;left:44px;bottom:48px;--s:72px}}
+@media (orientation:landscape) and (min-width:720px) and (max-height:599px){#r00.board,#r10.board{padding:0 22px 0 0!important}}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ศึกผลึก"><meta name="theme-color" content="#0a0610"></head><body>
 <div id="app">
  <div id="amb"><i class="rays"></i><i class="fog"></i><i class="fog b"></i><i class="vig"></i></div>
@@ -1165,6 +1174,8 @@ function unitEl(s,u,p){const key=[u.kw,u.id,u.i,u.n,u.r,CUSTOM[u.id]?1:0,SAVE.pa
  cls(d,d._base+(u.fresh?' in':'')+(G.turn===p&&canSwing(p,u)?' ready':'')+(u.frozen?' frozen':'')+(sel&&sel.c&&okTarget(0,sel.c,p,u)?' tgt':''))}
 const put_=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 let padKey='',padW=0;
+// the hand is centred under the lanes and grows evenly to both sides until it meets a button
+function centerHand(H){if(innerWidth<=innerHeight)return;const r=e=>e.getBoundingClientRect(),h=r(H),b=r($('#r00').children[LANES>>1]||$('#r00'));if(!h.width)return;const c=b.left+b.width/2,g=8,u=r($('#ult')),R0=Math.min(...['#skill','#alt'].map(q=>r($(q)).left).filter(x=>x>c))-g,L0=(u.width?u.right:h.left)+g,w=Math.min(c-L0,R0-c);if(!(w>120))return;H.style.setProperty('--hl',c-w-h.left+'px');H.style.setProperty('--hr',h.right-c-w+'px')}
 function render(){LEAN=true;
  [0,1].forEach(p=>{const q=G.p[p],h=$('#h'+p);
   cls(h,'hero'+(q.wall||immortal(p)?' immune':'')+(!immortal(p)&&!q.wall&&q.hp<=Math.max(8,q.maxhp*.27)?' low':'')+(p&&sel&&sel.c&&need(sel.c)==='any'?' tgt':''));
@@ -1178,8 +1189,8 @@ function render(){LEAN=true;
    const u=at(p,l);if(u)unitEl(s,u,p);else if(s._d){s._d.remove();s._d=null}}});
  const me=G.p[0],mine=G.turn===0&&!G.over;put($('#foehand'),'<i></i>'.repeat(G.p[1].hand.length));
  $('#skill').disabled=!mine||me.used||me.mana<2||me.hero.cls==='Warrior'&&!units(0).length;$('#end').disabled=!mine;cls($('#alt'),'orb'+(!mine||me.sac||!me.hand.some(c=>canBurn(0,c))?' off':''));dress();
- const H=$('#hand'),pk=innerWidth+'x'+innerHeight;if(pk!==padKey||!padW){const c=getComputedStyle(H);padW=(H.clientWidth||innerWidth)-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-22;padKey=H.clientWidth?pk:''}
- const hn=me.hand.length,land=innerWidth>innerHeight,cw=Math.max(54,Math.min(land?(innerHeight>=600?92:74):82,padW/hn-3)),ov=hn>1?Math.min(4,(padW-hn*cw)/(hn-1)):0,had=G.hn||0;G.hn=hn;H.style.setProperty('--ov',ov+'px');H.style.setProperty('--cw',cw+'px');
+ const H=$('#hand'),pk=innerWidth+'x'+innerHeight;if(pk!==padKey||!padW){centerHand(H);const c=getComputedStyle(H);padW=(H.clientWidth||innerWidth)-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-22;padKey=H.clientWidth?pk:''}
+ const hn=me.hand.length,land=innerWidth>innerHeight,cw=Math.max(land?62:54,Math.min(land?(innerHeight>=600?92:74):82,padW/hn-3)),ov=hn>1?Math.min(4,(padW-hn*cw)/(hn-1)):0,had=G.hn||0;G.hn=hn;H.style.setProperty('--ov',ov+'px');H.style.setProperty('--cw',cw+'px');
  const old=new Map;for(const d of[...H.children]){if(!d._c||d._g!==G){d.remove();continue}(old.get(d._c)||old.set(d._c,[]).get(d._c)).push(d)}
  me.hand.forEach((c,i)=>{let d=old.get(c)?.shift();const fresh=!d;if(fresh){d=cardEl(c);d._c=c;d._g=G;d._base=d.className;drag(d,{c})}
   const o=i-(hn-1)/2,can=mine&&canPlay(0,c);d.style.setProperty('--rot',o*Math.min(3.2,16/hn)+'deg');d.style.setProperty('--dy',Math.min(6,o*o)+'px');if(fresh&&i>=had)d.style.setProperty('--k',i-had);
@@ -1192,9 +1203,11 @@ const ward_=(el,n,S=1)=>{if(!el||!sheetReady(n))return 0;const t=performance.now
 function dragging(c){const z=$('#dz');z.classList.remove('over');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','over'));$('#app').classList.toggle('drag',!!c);if(!c)return;const q=G.p[0],ok=canBurn(0,c),up=Math.min(10-q.max,c.burn==='mana'?2:1);z.classList.toggle('no',!ok);
  z.innerHTML=ok?`<b>🔥</b><span>ลากมาเผา<br>💎 +${up}${c.burn&&c.burn!=='mana'?' '+BICON[c.burn]:''}</span>`:`<b>🚫</b><span>ตานี้ทิ้งแล้ว<br>หรือพลังเต็ม</span>`;
  if(placed(c))document.querySelectorAll('.slot').forEach(s=>{if(c.c<=q.mana&&okSlot(0,c,+s.dataset.p,+s.dataset.l))s.classList.add('ok')})}
+// a card let go a little beside a lane still lands in the nearest one
+const under=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el||!el.classList.contains('board'))return el;let best=null,bd=46;for(const s of el.children){const r=s.getBoundingClientRect(),d=Math.max(r.left-ev.clientX,ev.clientX-r.right,0);if(s._slot&&d<bd){bd=d;best=s}}return best||el};
 function drag(d,it){d.onpointerdown=e=>{if(busy||G.turn||G.over)return;const x=e.clientX,y=e.clientY;let ghost;const hold=setTimeout(()=>{if(!ghost&&it.c&&!busy){end();sel=null;detail(it.c)}},480),end=()=>{clearTimeout(hold);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
- const move=ev=>{const dx=ev.clientX-x,dy=ev.clientY-y;if(!ghost&&Math.hypot(dx,dy)>12&&it.c){clearTimeout(hold);ghost=d.cloneNode(true);ghost.className+=' ghost';document.body.append(ghost);dragging(it.c)}if(ghost){ghost.style.left=ev.clientX-44+'px';ghost.style.top=ev.clientY-92+'px';const el=document.elementFromPoint(ev.clientX,ev.clientY);$('#dz').classList.toggle('over',!!el?.closest('#dz,#alt'));document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('over',s===el?.closest('.slot')))}};
- const up=ev=>{end();ghost&&ghost.remove();const el=document.elementFromPoint(ev.clientX,ev.clientY);dragging();if(ev.type==='pointercancel')return;ghost?drop(it,el):tap(it)};
+ const move=ev=>{const dx=ev.clientX-x,dy=ev.clientY-y;if(!ghost&&Math.hypot(dx,dy)>12&&it.c){clearTimeout(hold);ghost=d.cloneNode(true);ghost.className+=' ghost';document.body.append(ghost);dragging(it.c)}if(ghost){ghost.style.left=ev.clientX-44+'px';ghost.style.top=ev.clientY-92+'px';const el=under(ev);$('#dz').classList.toggle('over',!!el?.closest('#dz,#alt'));document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('over',s===el?.closest('.slot')))}};
+ const up=ev=>{end();ghost&&ghost.remove();const el=under(ev);dragging();if(ev.type==='pointercancel')return;ghost?drop(it,el):tap(it)};
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)}}
 async function act(f){busy=true;sel=null;const g=G;await f();if(g!==G)return;busy=false;if(!G.over)render()}
 function hitAt(el){if(!el)return;if(el.closest('#h1'))return{p:1,t:'hero'};const s=el.closest('.slot');if(s){const p=+s.dataset.p,l=+s.dataset.l,t=at(p,l);return{p,l,t}}}
