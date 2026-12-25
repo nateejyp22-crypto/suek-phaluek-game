@@ -641,13 +641,17 @@ i.flame{clip-path:inset(3px)}
 .fx::before{background:linear-gradient(90deg,transparent,#fff3,transparent)}.rE::after{background-image:linear-gradient(115deg,transparent 40%,#fff2 50%,transparent 60%)}.rL::after,.rH::after{background-image:linear-gradient(115deg,transparent 40%,#fff3 50%,transparent 60%)}
 .rL>.fx::before,.rH>.fx::before{opacity:.55}.board .rE>.aura,.board .rR>.aura,.board .rC>.aura{filter:opacity(.6)}
 .port::after{background-image:linear-gradient(115deg,transparent 42%,#ffffff1c 50%,transparent 58%),linear-gradient(transparent 45%,#07040ce8 82%)}
-.dealt{position:fixed;z-index:60;pointer-events:none;border-radius:8px;border:2px solid #c8963c;background:radial-gradient(circle at 50% 50%,#8d5bff 0 9%,#2b1757 10% 30%,transparent 31%),repeating-conic-gradient(from 0deg at 50% 50%,#22123f 0 15deg,#150b2a 15deg 30deg);box-shadow:0 6px 14px #000a}
 /* numbers: a little smaller, a little longer; the sum above tells what the armour stopped */
 .dmg.t1{--f:22px;--k:4px;animation-duration:1.3s}.dmg.t2{--f:29px;--k:5px;animation-duration:1.55s}.dmg.t3{--f:39px;--k:6.5px;animation-duration:1.8s}.dmg.t4{--f:51px;--k:8px;animation-duration:2.1s}
 .dmg em{font-size:13px;top:22px}.dmg i{height:28px;top:-14px}
 .dmg u{position:absolute;left:-80px;width:160px;bottom:calc(var(--f)*.62 + 1px);display:flex;gap:4px;justify-content:center;text-decoration:none;font:900 13px/18px system-ui,"Thonburi",sans-serif;font-style:normal}
 .dmg u span{padding:0 6px;border-radius:9px;background:#0d0a18e0;color:#ffe2b0;border:1px solid #ffffff2e;white-space:nowrap}.dmg u span+span{color:#bfe0ff;border-color:#7fb4ff80}
 .pop{font-size:22px}
+
+/* v40: empty places in the hand stay open */
+#hand .card{margin-left:calc(var(--ov,0px) + var(--gl,0)*(var(--cw,74px) + var(--ov,0px)))!important;margin-right:calc(var(--gr,0)*(var(--cw,74px) + var(--ov,0px)))!important}
+#hand .card:first-child{margin-left:calc(var(--gl,0)*(var(--cw,74px) + var(--ov,0px)))!important}
+#alt.orb:not(.off){animation:burnme 1.5s ease-in-out infinite alternate}@keyframes burnme{to{scale:1.1}}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ศึกผลึก"><meta name="theme-color" content="#0a0610"></head><body>
 <div id="app">
  <div id="amb"><i class="rays"></i><i class="fog"></i><i class="fog b"></i><i class="vig"></i></div>
@@ -953,7 +957,7 @@ for(const i in VENOM){BY[i].tx=VENOM[i];BY[i].kw=(BY[i].kw||'').replace('P','')}
 const hp={333:-2,26:-2,334:-2,29:-2,337:-2,35:-2,59:-2},cost={91:6,343:5,390:10,386:10,113:5,36:10,42:10,43:10,39:8,41:9,404:7,77:7,149:1,145:1,203:2,242:2,244:2,206:2,92:4,133:4,137:4,76:4,140:4,132:2,136:2,142:2,305:2,410:3,409:2,411:2,75:4,432:1,406:3,78:3,371:3},v={357:3,316:4,314:4};
 for(const i in hp)BY[i].hp+=hp[i];for(const i in cost)BY[i].c=cost[i];for(const i in v)BY[i].v=v[i]}
 // lords: starting life, price of the skill, charge of the ultimate at the start
-const LIFE={440:23,441:27,439:28,449:28,447:29,445:36,448:34,452:35,451:42},lifeOf=id=>LIFE[id]||30,SKC={440:4,448:1,447:3,451:1,452:1,445:1,442:1},skc=h=>SKC[h.id]??2,HEAD={451:4,452:3,445:2,442:2,453:1};
+const LIFE={440:22,441:24,439:26,449:30,447:31,445:38,448:33,452:37,451:44,442:29,444:32,453:27,454:33},lifeOf=id=>LIFE[id]||30,SKC={440:4,448:1,447:3,451:1,452:1,445:1,442:1},skc=h=>SKC[h.id]??2,HEAD={451:4,452:3,445:2,442:2,453:1};
 let SAVE={gems:600,own:{},deck:[],hero:1,clear:0};
 const give=id=>SAVE.own[id]=(SAVE.own[id]||0)+1;
 try{const s=JSON.parse(localStorage.getItem('duel2'));if(s&&s.own)SAVE=s}catch(e){}
@@ -1602,7 +1606,7 @@ function glUltimate(p,k,h){if(!GLX.on())return;const s=$(p?'#r10':'#r00').getBou
  if(k==='snipe'&&!sheetReady('bow')){const[hx,hy]=mid($('#h'+(1-p)));GLX.add('beam',{x:hx,y:(hy+30)/2,w:110,hh:(hy+30)/2,h:140,dur:1300})}}
 // ---------- campaign (original story) ----------
 const REGIONS=[['ทุ่งหญ้าอรุณ','C',['หัวหน้าโจรทุ่ง',340]],['ป่าหมอกกระซิบ','CR',['ราชินีใยพิษ',370]],['เหมืองผลึกใต้ดิน','R',['ผู้คุมเหมืองศิลา',351]],['หนองน้ำต้องสาป','RE',['อสรพิษเจ็ดเศียร',324]],['ยอดเขาเยือกแข็ง','E',['เฟนเรียร์ จักรพรรดิเหมันต์',337]],['ทะเลทรายเถ้าเพลิง','EL',['ราชาแห่งความโกลาหล',312]]];
-const ADJ=[[0,1,3,4,5,0],[3,4,6,5,7,-1],[4,6,5,6,7,-3],[7,8,7,8,9,0],[6,7,7,7,8,-6],[6,7,8,9,9,-3]],STR=[[1.12,1.08,1.08,1.09,1.1,1.08],[0.9,0.91,0.9,0.88,0.88,0.71],[0.89,0.89,0.9,0.92,0.95,0.9],[1.29,1.3,1.32,1.36,1.38,1.31],[1.29,1.32,1.36,1.38,1.42,1.13],[1.24,1.25,1.25,1.26,1.33,1.05]],PER=6,TUNE={hp:25,perRegion:2,boss:6,mana:2,plays:3,cap:5},POWER=[1.1,1.35,1.3,.88,.88,.92];
+const ADJ=[[0,1,3,4,5,0],[3,4,6,5,7,-1],[4,6,5,6,7,-3],[7,8,7,8,9,0],[6,7,7,7,8,-6],[6,7,8,9,9,-3]],STR=[[1.03,0.97,0.9,0.85,0.85,0.61],[0.8,0.84,0.84,0.85,0.88,0.62],[0.9,0.82,0.82,0.87,0.91,0.82],[1.46,1.47,1.46,1.48,1.48,1.17],[1.36,1.46,1.56,1.64,1.73,0.92],[1.49,1.51,1.54,1.52,1.52,1.02]],PER=6,TUNE={hp:25,perRegion:2,boss:6,mana:2,plays:3,cap:5},POWER=[1.1,1.35,1.3,.88,.88,.92];
 function stage(n){const r=n/PER|0,s=n%PER,base=REGIONS[r%6],loop=r/6|0;return{n,r,s,boss:s===PER-1,name:loop?`ดินแดนเงาสะท้อน ${loop+1}: ${base[0]}`:base[0],rar:loop?'REL':base[1],bossName:base[2][0],bossCard:base[2][1],hp:TUNE.hp+Math.min(r,6)*TUNE.perRegion+s+(s===PER-1?r?TUNE.boss:2:0)+ADJ[r%6][s],tier:r}}
 // ---------- battle state ----------
 let G,sel=null,busy=false,uid=1;
@@ -1614,21 +1618,21 @@ function side(hero,ids,hp,name){const deck=ids.map(i=>inst(BY[i]));for(let i=dec
 function enemyDeck(st){const pool=CARDS.filter(c=>c.t!=='hero'&&c.id!==312&&!c.sig&&!c.ur&&st.rar.includes(c.r)&&c.sp!=='time'&&c.sp!=='mana'),U=pool.filter(c=>c.t==='unit'),O=CARDS.filter(c=>c.t==='spell'&&['dmg','all','heal','buff','chain','plague','rune'].includes(c.sp)&&(st.rar+'C').includes(c.r));
  const d=[],pick=a=>a[R(a.length)].id;const cheap=CARDS.filter(c=>c.t==='unit'&&c.c<=3);for(let i=0;i<18;i++)d.push(pick(cheap));for(let i=0;i<8;i++){let id=pick(U.length?U:cheap);for(let k=0;k<3&&BY[id].myth;k++)id=pick(U);d.push(id)}for(let i=0;i<6;i++){let id=pick(O);if(BY[id].myth)id=pick(O);d.push(id)}const gr=st.tier?[301,302,303,304,305,306,307,308,313]:[303,306,308];for(let i=0;i<(st.tier?5:3);i++)d[i]=gr[R(gr.length)];return d}
 const immortal=p=>units(p).some(u=>has(u,'I'));
-function draw(p){const q=G.p[p],c=q.hand.length<9&&q.deck.pop();if(c)q.hand.push(c)}
+function draw(p){const q=G.p[p],c=q.hand.length<9&&q.deck.pop();if(c){c.slot=slotOfHand(q.hand);c.fresh=1;q.hand.push(c);q.hand.sort((a,b)=>a.slot-b.slot)}}
 function battle(n,mode){cleanup();PACE=DUEL;const st=stage(n);st.mode=mode;if(mode==='epic')st.hp=Math.round(st.hp*1.4);audio();$('#scr').style.display='none';MODE=st.boss?'boss':'battle';
  const me=side(BY[SAVE.hero],SAVE.deck,lifeOf(SAVE.hero),BY[SAVE.hero].n),bo=bossOf(n),mob=BY[bo.card],en=side(mob,enemyDeck(st),st.hp,(st.boss?'👑 ':'')+bo.name);
  me.ultk=HERO_ULT[SAVE.hero];en.ultk=st.boss?BOSS_ULT[st.r%6]:null;en.pw=mode==='train'?null:bo.pw||null;
- G={p:[me,en],turn:0,over:false,stage:st,extra:false};for(let i=0;i<5;i++)draw(0);for(let i=0;i<4;i++)draw(1);me.max=2;en.max=Math.min(3,TUNE.mana+(st.tier>1));
+ G={p:[me,en],turn:0,over:false,stage:st,extra:false};for(let i=0;i<5;i++)draw(0);for(let i=0;i<5;i++)draw(1);me.max=en.max=2;
  if(st.boss){const b=BY[st.bossCard];en.board.push({...inst(b),t:'unit',a:bo.a,hp:bo.hp,cur:bo.hp,arm:0,refl:0,lane:2,kw:'G',reach:1,id2:uid++,ready:false})}
  const k=POWER[Math.min(st.r,5)]*STR[st.r%6][st.s]+Math.max(0,st.r-5)*.04;[...en.deck,...en.board].forEach(c=>{if(c.t==='unit'){c.a=Math.max(1,Math.round(c.a*k));c.hp=Math.max(1,Math.round(c.hp*k));if(c.cur!==undefined)c.cur=c.hp}});
  sel=null;busy=false;begin(0);if(mode!=='train')versus(st)}
-function begin(p){G.turn=p;const q=G.p[p];if(q.max<10)q.max++;q.mana=q.max;q.used=q.sac=q.wall=false;if(q.ultk)q.ult=Math.min(FULLG,q.ult+1);q.board.forEach(u=>{u.ready=!u.frozen;u.chill=!!u.frozen;if(u.frozen)u.frozen--});while(q.hand.length<HAND&&q.deck.length)draw(p);tick(p);if(G.over)return;lantern(p);powerTurn(p);if(q.tn>=30){const n=1+(q.tn-30>>1);q.hp-=n;pop($('#h'+p),'ศึกยืดเยื้อ!','#ff9a9a');wound(p,'hero',n)}
+function begin(p){G.turn=p;const q=G.p[p];q.mana=q.max;q.used=q.sac=q.wall=false;if(q.ultk)q.ult=Math.min(FULLG,q.ult+1);q.board.forEach(u=>{u.ready=!u.frozen;u.chill=!!u.frozen;if(u.frozen)u.frozen--});tick(p);if(G.over)return;lantern(p);powerTurn(p);if(q.tn>=30){const n=1+(q.tn-30>>1);q.hp-=n;pop($('#h'+p),'ศึกยืดเยื้อ!','#ff9a9a');wound(p,'hero',n)}
  for(const u of q.board){if(has(u,'M')){near(p,u).forEach(x=>{if(x.cur<x.hp)mendU(p,x,3)});heal(p,1)}}
  q.ground.forEach((g,l)=>{if(g&&g.g.k==='heal'){const u=at(p,l);if(u&&u.cur<u.hp){mendU(p,u,g.g.v);burst(slotEl(p,l),130)}if(g.g.hero)heal(p,g.g.hero)}});
  q.ground.forEach((g,l)=>{const u=at(p,l);if(g&&g.g.k==='grow'&&u)grow(p,u,0,g.g.v)});
  for(const f of q.fields)if(f.f==='heal')heal(p,f.v);
  for(const u of[...q.board])if(has(u,'I'))near(p,u).forEach(x=>{x.cur-=2;const el=elOf(p,x);pop(el,'-2','#c9a0ff');flare(el,'smoke',270,120)});bury();
- SFX.turn();say(p?'ตาของคู่ต่อสู้…':'ตาของคุณ! แตะการ์ดค้างเพื่ออ่านรายละเอียด');render();check();if(!G.over)ribbon(p)}
+ SFX.turn();say(p?'ตาของคู่ต่อสู้…':'ตาของคุณ! ลากการ์ด 1 ใบไปเผา 🔥 เพื่อเพิ่มพลังเวท แล้ววางการ์ดจากมือ');render();check();if(!G.over)ribbon(p)}
 // ---------- damage the eye can follow ----------
 const rollNum=(el,a,b,ms=520)=>{if(!el)return;clearInterval(el._t);if(still||a===b){el.textContent=b;return}const t0=performance.now();el.textContent=a;el._t=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=1-(1-k)**2;el.textContent=Math.round(a+(b-a)*e);if(k>=1||!el.isConnected)clearInterval(el._t)},40)};
 function wound(p,t,n,raw){const el=elOf(p,t);if(!el)return;const [x,y]=mid(el),q=G.p[p],hero=t==='hero',now=hero?q.hp:t.cur,was=now+n,d=document.createElement('div');
@@ -1760,8 +1764,19 @@ function targets(p,u){const e=foe(p),r=u.reach||1,front=at(e,u.lane)||units(e).f
  for(let l=0;l<LANES;l++){if(l===u.lane){list.push(front);continue}if(Math.abs(l-u.lane)>(r===5?5:r===3?1:0))continue;const t=at(e,l);if(!t)list.push({gap:1,lane:l});else if(t!==front)list.push(t)}
  // the sweep runs from left to right; a unit already hit as the guard is not hit twice
  return list.filter((t,i)=>list.indexOf(t)===i)}
-// ---------- v39: the ranks are refilled from the deck ----------
+// ---------- v40: five cards in hand, refilled after the attack; mana grows only by burning ----------
 const HAND=5;
+// a card keeps its place in the hand; new cards take the free places
+const slotOfHand=h=>{const s=new Set(h.map(c=>c.slot));let i=0;while(s.has(i))i++;return i};
+function seat(h){const s=new Set;for(const c of h){if(!Number.isInteger(c.slot)||s.has(c.slot))c.slot=-1;else s.add(c.slot)}for(const c of h)if(c.slot<0)c.slot=slotOfHand(h);
+ if(h.some(c=>c.slot>=HAND)&&h.length<=HAND)for(const c of h)if(c.slot>=HAND)c.slot=slotOfHand(h);h.sort((a,b)=>a.slot-b.slot);return h}
+// after a side has attacked its hand is dealt back up to five, one card at a time
+async function refill(p){const g=G,q=G.p[p],stop=()=>g!==G||g.over;if(stop())return;
+ while(q.hand.length<HAND&&q.deck.length){draw(p);const c=q.hand.find(c=>c.fresh);if(c)delete c.fresh;G.hn=99;render();sfx('equip',.02,p?.2:.4,1.5);
+  if(!p&&!still&&c){const d=[...$('#hand').children].find(d=>d._c===c),a=$('#f0 .pile')||$('#f0');if(d&&a&&d.animate){const r=a.getBoundingClientRect(),s=d.getBoundingClientRect(),x=r.x+r.width/2-s.x-s.width/2,y=r.y+r.height/2-s.y-s.height/2;
+   d.animate([{transform:`translate(${x}px,${y}px) rotate(38deg) scale(.5,.45) `,opacity:0},{transform:`translate(${x*.55}px,${y*.6-24}px) rotate(24deg) scale(.12,.8)`,opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.3,.6,.3,1)'})}}
+  await wait(p?70:190);if(stop())return}
+ const n=HAND-q.hand.length;if(n>0&&!q.deck.length&&!immortal(p)){await wait(160);if(stop())return;say(`${p?'เด็คศัตรู':'เด็คของเรา'}หมด! การ์ดขาด ${n} ใบ หัวหน้าเสียเลือด ${n}`);const f=$('#f'+p+' .pile');f&&gush(f,$('#h'+p),{h:350,D:560,thin:1});await wait(560);if(stop())return;pop($('#h'+p),'เด็คหมด!','#ff9a9a');q.hp-=n;wound(p,'hero',n);SFX.hit(2);await wait(620);if(stop())return;render();check()}}
 // what a unit does the moment it lands
 async function landed(p,u,c){const g=G,e=foe(p),q=G.p[p];
  if(u&&/[HB]/.test(c.kw||'')){await wait(420);if(g!==G)return}
@@ -1769,18 +1784,6 @@ async function landed(p,u,c){const g=G,e=foe(p),q=G.p[p];
  if(has(c,'B')){await bolt(elOf(p,u),$('#h'+e),c.h,style(c));if(g!==G)return;impact($('#h'+e),style(c),false);damage(e,'hero',3)}
  if(has(c,'Y')&&q.grave.length&&room(p)){summon(p,BY[q.grave.pop()],undefined,false);flare($('#h'+p),'magic',150,260)}
  if(c.sig&&u&&u.cur>0)await arise(p,u)}
-// a card back slides from the deck to its slot
-function deal(p,l){const a=$('#f'+p+' .pile')||$('#f'+p),b=slotEl(p,l);if(still||!a||!b||!b.animate)return 0;const r=a.getBoundingClientRect(),s=b.getBoundingClientRect(),d=document.createElement('div');d.className='dealt';d.style.cssText=`left:${s.x}px;top:${s.y}px;width:${s.width}px;height:${s.height}px`;document.body.append(d);
- d.animate([{transform:`translate(${r.x+r.width/2-s.x-s.width/2}px,${r.y+r.height/2-s.y-s.height/2}px) scale(.5) rotate(${p?-24:24}deg)`,opacity:.3},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'}).onfinish=()=>d.remove();setTimeout(()=>d.remove(),420);sfx('equip',.05,.35,1.5);return 270}
-// the next recruit: the top unit worth about half the hero's mana, else the cheapest one; great ones wait to be played by hand
-function recruit(p){const q=G.p[p],D=q.deck;let i=-1;for(let k=D.length-1;k>=0;k--){const c=D[k];if(c.t==='unit'&&!c.ur&&c.c<=(q.max+3>>1)){i=k;break}}
- if(i<0)D.forEach((c,k)=>{if(c.t==='unit'&&(i<0||(c.ur?99:c.c)<(D[i].ur?99:D[i].c)))i=k});return i<0?null:D.splice(i,1)[0]}
-// end of a side's turn, before it attacks: empty lanes are filled from the deck; with no deck left every empty lane costs the hero 1
-async function muster(p){const g=G,q=G.p[p],stop=()=>g!==G||g.over;if(stop())return;let said=0;
- for(const l of free(p)){if(at(p,l))continue;const c=recruit(p);if(!c)break;if(!said++){say(p?'ศัตรูเติมยูนิตจากเด็คลงช่องว่าง':'เติมยูนิตจากเด็คลงช่องว่าง');}
-  await wait(deal(p,l));if(stop())return;const u=summon(p,c,l,has(c,'C'));await wait(170);if(stop())return;await landed(p,u,c);if(stop())return}
- if(said){await settle();if(stop())return}
- const n=free(p).length;if(!q.deck.length&&n&&!immortal(p)){say(`${p?'เด็คศัตรู':'เด็คของเรา'}หมด! ช่องว่าง ${n} ช่อง หัวหน้าเสียเลือด ${n}`);free(p).forEach(l=>{const s=slotEl(p,l);s&&gush(s,$('#h'+p),{h:350,D:560,thin:1})});await wait(560);if(stop())return;pop($('#h'+p),'เด็คหมด!','#ff9a9a');q.hp-=n;wound(p,'hero',n);SFX.hit(2);await wait(620);if(stop())return;render();check()}}
 // ---------- damage that flows on to the hero ----------
 // o: h hue, D time, u the attacker (its own weapon rides at the head of the stream), thin = a smaller stream
 function gush(from,to,o={}){if(!from||!to)return 0;const[x,y]=mid(from),[X_,Y]=mid(to),D=o.D||620,h=o.h??8,z=o.z||(o.thin?.55:1),dx=X_-x,dy=Y-y,L=Math.hypot(dx,dy)||1,b=Math.min(54,L*.16)*(o.side||(dy<0?1:-1)),mx=x+dx*.5-dy/L*b*2,my=y+dy*.5+dx/L*b*2;
@@ -1799,8 +1802,8 @@ async function riposte(p,t,p2,u,kind){const g=G,el=elOf(p,t),a=elOf(p2,u),r=kind
  say(r?`${t.n} สะท้อนดาเมจกลับ!`:'กำแพงหนามสวนกลับ!');if(r)mirror(el);else ring(el,h);stepUp(el,900,1.14);pop(el,'สวนกลับ!',r?'#e6b8ff':'#a8f05a');{const w=document.body.lastElementChild,q=el.getBoundingClientRect();if(w&&w.className==='pop')w.style.top=Math.max(4,q.top-6)+'px'}await wait(430);if(g!==G)return;
  sfx('reflect',0,.7,1.25);const D=gush(el,a,{h,D:480,side:1,z:1.7});GLX.add('slash',{x:mid(a)[0],y:mid(a)[1],w:92,h,m:1,dur:520,wait:D-60,a:mid(a)[1]>mid(el)[1]?3.14:0});await wait(D-30);if(g!==G)return;spikes(a,!r);await wait(sheetReady('thorn')?200:90)}
 async function autoAttack(p){const g=G;units(p).forEach(u=>u.fury=0);if(units(p).some(u=>canSwing(p,u)))banner(p?'ศัตรูบุก!':'⚔️ เริ่มโจมตี!',p?'#a3161c':'#c98612');for(const u of[...units(p)].sort((a,b)=>a.lane-b.lane)){if(g!==G||G.over)return;if(!units(p).includes(u)||!canSwing(p,u))continue;await attack(p,u)}}
-const canBurn=(p,c)=>!G.p[p].sac&&(G.p[p].max<10||!!c.burn);
-function sacrifice(p,c){const q=G.p[p];if(!canBurn(p,c))return false;if(!p)tally('burn');q.sac=true;q.hand.splice(q.hand.indexOf(c),1);const add=Math.min(10-q.max,c.burn==='mana'?2:1);q.max+=add;q.mana+=add;SFX.heal();ring($('#alt'),45);burst($('#alt'),45,40);{const[x,y]=mid($('#b'+p)),w=innerHeight*.2;GLX.add('halo',{x,y,w,h:p?205:95,dur:900,m:1});if(!p){const[i,j]=mid($('#alt'));GLX.add('halo',{x:i,y:j,w:w*.8,h:95,dur:800,m:1});flyer(i,j,x,y,95,false,26,380)}}const us=units(p);
+const canBurn=(p,c)=>!G.p[p].sac;
+function sacrifice(p,c){const q=G.p[p];if(!canBurn(p,c))return false;if(!p)tally('burn');q.sac=true;q.hand.splice(q.hand.indexOf(c),1);const add=c.burn==='mana'?2:1;q.max+=add;q.mana+=add;SFX.heal();ring($('#alt'),45);burst($('#alt'),45,40);{const[x,y]=mid($('#b'+p)),w=innerHeight*.2;GLX.add('halo',{x,y,w,h:p?205:95,dur:900,m:1});if(!p){const[i,j]=mid($('#alt'));GLX.add('halo',{x:i,y:j,w:w*.8,h:95,dur:800,m:1});flyer(i,j,x,y,95,false,26,380)}}const us=units(p);
  if(c.burn==='atk'&&us.length)grow(p,[...us].sort((x,y)=>power(p,y)-power(p,x))[0],3,0);
  if(c.burn==='heal'){us.forEach(u=>{u.cur=Math.min(u.hp,u.cur+4);const el=elOf(p,u);pop(el,'+4','#7dffa0');burst(el,130)});heal(p,2)}
  if(c.burn==='armor')us.forEach(u=>plate(p,u,1,1));if(c.burn==='mirror')us.forEach(u=>glass(p,u,1,1));if(c.burn==='charge'&&q.ultk)q.ult=Math.min(FULLG,q.ult+2);
@@ -1951,7 +1954,7 @@ function ribbon(p){document.querySelectorAll('.ribbon').forEach(e=>e.remove());i
 // a press answers with light, sparks and a click
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.orb');if(!b||b.disabled||b.classList.contains('off'))return;b.classList.remove('tapped');void b.offsetWidth;b.classList.add('tapped');setTimeout(()=>b.classList.remove('tapped'),460);if(OPT.gfx){const[x,y]=mid(b);spark(x,y,b.id==='skill'?205:b.id==='end'?14:42,b.id==='end'?26:14,5,4)}});
 function dress(){const me=G.p[0],mine=G.turn===0&&!G.over,app=$('#app');app.classList.toggle('my-turn',mine);app.classList.toggle('foe-turn',G.turn===1&&!G.over);
- [0,1].forEach(p=>{const q=G.p[p];q.hp0=Math.max(q.hp0||0,q.hp);lv('#a'+p,q.hp/q.hp0);lv('#b'+p,q.mana/10,`${q.mana}/${q.max}`)});
+ [0,1].forEach(p=>{const q=G.p[p];q.hp0=Math.max(q.hp0||0,q.hp);lv('#a'+p,q.hp/q.hp0);lv('#b'+p,q.mana/Math.max(10,q.max),`${q.mana}/${q.max}`)});
  const sk=skOf(me.hero);orb($('#skill'),sk[2]&&me.hero.sk?sk[2]:{Warrior:'sword-brandish',Mage:'magic-swirl',Ranger:'bowman',Monk:'meditation'}[me.hero.cls],sk[0],`<em>${skc(me.hero)}</em>`);orb($('#alt'),'fire','เผาการ์ด');
  const end=$('#end'),can=mine&&me.hand.some(c=>canPlay(0,c));orb(end,mine?'swords-emblem':'hourglass',mine?'จบตา':'รอ…','<span class="runes"></span>');end.classList.toggle('wait',!mine);end.classList.toggle('done',mine&&!busy&&!can);
  const u=$('#ult');u.hidden=!me.ultk;if(me.ultk){orb(u,'cursed-star','ไม้ตาย','<i></i>');u.style.setProperty('--g',me.ult/FULLG);u.classList.toggle('full',me.ult>=FULLG);u.disabled=!canUlt(0)||!mine}}
@@ -1995,18 +1998,18 @@ function render(){LEAN=true;reader();
  const me=G.p[0],mine=G.turn===0&&!G.over;bossChip();put($('#foehand'),'<i></i>'.repeat(G.p[1].hand.length));
  $('#skill').disabled=!mine||me.used||me.mana<skc(me.hero)||!canSkill(0);$('#end').disabled=!mine;cls($('#alt'),'orb'+(!mine||me.sac||!me.hand.some(c=>canBurn(0,c))?' off':''));dress();
  const H=$('#hand'),pk=innerWidth+'x'+innerHeight;if(pk!==padKey||!padW){squeeze();centerHand(H);const c=getComputedStyle(H);padW=(H.clientWidth||innerWidth)-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-22;padKey=H.clientWidth?pk:''}
- const hn=me.hand.length,land=innerWidth>innerHeight,cw=Math.max(land?62:54,Math.min(land?(innerHeight>=600?92:74):82,padW/hn-3)),ov=hn>1?Math.min(4,(padW-hn*cw)/(hn-1)):0,had=G.hn||0;G.hn=hn;H.style.setProperty('--ov',ov+'px');H.style.setProperty('--cw',cw+'px');
+ seat(me.hand);const hn=Math.max(HAND,...me.hand.map(c=>c.slot+1)),land=innerWidth>innerHeight,cw=Math.max(land?62:54,Math.min(land?(innerHeight>=600?92:74):82,padW/hn-3)),ov=hn>1?Math.min(4,(padW-hn*cw)/(hn-1)):0,had=G.hn||0;G.hn=hn;H.style.setProperty('--ov',ov+'px');H.style.setProperty('--cw',cw+'px');
  const old=new Map;for(const d of[...H.children]){if(!d._c||d._g!==G){d.remove();continue}(old.get(d._c)||old.set(d._c,[]).get(d._c)).push(d)}
  me.hand.forEach((c,i)=>{let d=old.get(c)?.shift();const fresh=!d;if(fresh){d=cardEl(c);d._c=c;d._g=G;d._base=d.className;drag(d,{c})}
-  const o=i-(hn-1)/2,can=mine&&canPlay(0,c);d.style.setProperty('--rot',o*Math.min(3.2,16/hn)+'deg');d.style.setProperty('--dy',Math.min(6,o*o)+'px');if(fresh&&i>=had)d.style.setProperty('--k',i-had);
+  const o=c.slot-(hn-1)/2,can=mine&&canPlay(0,c);{const k=c.slot-(i?me.hand[i-1].slot+1:0),e=i===me.hand.length-1?hn-1-c.slot:0;d.style.setProperty('--gl',k);d.style.setProperty('--gr',e)}d.style.setProperty('--rot',o*Math.min(3.2,16/hn)+'deg');d.style.setProperty('--dy',Math.min(6,o*o)+'px');if(fresh&&i>=had)d.style.setProperty('--k',i-had);
   cls(d,d._base+(fresh&&i>=had?' dealt':'')+(can?' can':' x off')+(sel&&sel.c===c?' sel':''));if(H.children[i]!==d)H.insertBefore(d,H.children[i]||null)});
  old.forEach(l=>l.forEach(d=>d.remove()));LEAN=false}
 // ---------- painted guards and thorns ----------
 // spire: crystal walls rise · guard: a shield closes · wings: the great winged shield · thorn / briar: spears burst from the ground
 const ward_=(el,n,S=1)=>{if(!el||!sheetReady(n))return 0;const t=performance.now();if(el._gd>t)return 1;el._gd=t+350;const[x,y]=mid(el);return sheetAt(n,x,y,{S:S*(GLX.count>7?.8:1)})};
 // ---------- input ----------
-function dragging(c){const z=$('#dz');z.classList.remove('over');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','over'));$('#app').classList.toggle('drag',!!c);if(!c)return;const q=G.p[0],ok=canBurn(0,c),up=Math.min(10-q.max,c.burn==='mana'?2:1);z.classList.toggle('no',!ok);
- z.innerHTML=ok?`<b>🔥</b><span>ลากมาเผา<br>💎 +${up}${c.burn&&c.burn!=='mana'?' '+BICON[c.burn]:''}</span>`:`<b>🚫</b><span>ตานี้ทิ้งแล้ว<br>หรือพลังเต็ม</span>`;
+function dragging(c){const z=$('#dz');z.classList.remove('over');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','over'));$('#app').classList.toggle('drag',!!c);if(!c)return;const q=G.p[0],ok=canBurn(0,c),up=c.burn==='mana'?2:1;z.classList.toggle('no',!ok);
+ z.innerHTML=ok?`<b>🔥</b><span>ลากมาเผา<br>💎 +${up}${c.burn&&c.burn!=='mana'?' '+BICON[c.burn]:''}</span>`:`<b>🚫</b><span>ตานี้<br>เผาแล้ว</span>`;
  if(placed(c))document.querySelectorAll('.slot').forEach(s=>{if(c.c<=q.mana&&okSlot(0,c,+s.dataset.p,+s.dataset.l))s.classList.add('ok')})}
 // a card let go a little beside a lane still lands in the nearest one
 const under=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el||!el.classList.contains('board'))return el;let best=null,bd=46;for(const s of el.children){const r=s.getBoundingClientRect(),d=Math.max(r.left-ev.clientX,ev.clientX-r.right,0);if(s._slot&&d<bd){bd=d;best=s}}return best||el};
@@ -2019,7 +2022,7 @@ function hitAt(el){if(!el)return;if(el.closest('#h1'))return{p:1,t:'hero'};const
 function use(c,h){if(!canPlay(0,c)){say(c.c>G.p[0].mana?'พลังเวทไม่พอ':'ตอนนี้ใช้ไม่ได้ (ไม่มีช่องว่างหรือเป้าหมาย)');return}
  if(placed(c)){if(h&&h.l!==undefined&&okSlot(0,c,h.p,h.l))act(()=>play(0,c,h.l));else say(c.t==='ground'&&c.g.foe?'เลือกช่องฝั่งศัตรู (แถวบน)':'เลือกช่องว่างฝั่งเรา (แถวล่าง)');return}
  if(need(c)){if(h&&h.t&&okTarget(0,c,h.p,h.t))act(()=>play(0,c,0,h.p,h.t));else say(need(c)==='ally'?'เลือกยูนิตของเรา':'เลือกเป้าหมายฝั่งศัตรู');return}act(()=>play(0,c,0))}
-function drop(it,el){if(!el||busy||!it.c)return;const c=it.c;if(el.closest('#alt,#dz')){if(sacrifice(0,c))render();else say('เผาได้ตาละ 1 ใบ (พลังเวทเต็ม 10 แล้วเผาได้เฉพาะใบที่มีป้าย 🔥)');return}if(el.closest('#hand'))return;use(c,hitAt(el))}
+function drop(it,el){if(!el||busy||!it.c)return;const c=it.c;if(el.closest('#alt,#dz')){if(sacrifice(0,c))render();else say('ตานี้เผาไปแล้ว เผาได้ตาละ 1 ใบ');return}if(el.closest('#hand'))return;use(c,hitAt(el))}
 function tap(it){if(it.c){if(sel&&sel.c===it.c){if(!need(it.c)&&!placed(it.c))return use(it.c);sel=null}else{sel={c:it.c};say(placed(it.c)?'แตะช่องที่จะวาง หรือแตะการ์ดเดิมเพื่อยกเลิก':need(it.c)?'แตะเป้าหมาย หรือแตะการ์ดเดิมเพื่อยกเลิก':'แตะการ์ดเดิมอีกครั้งเพื่อใช้')}return render()}
  if(sel&&sel.c&&need(sel.c))return use(sel.c,{p:it.p,t:it.u});
  sel=null;detail(it.u)}
@@ -2049,10 +2052,10 @@ function settings(){const m=document.createElement('div');m.className='modal';m.
  m.querySelector('#vm').oninput=e=>{OPT.mus=SAVE.mus=+e.target.value;if(TAG)TAG.volume=OPT.mus;if(playing&&OPT.mus)playing.g.gain.setTargetAtTime(OPT.mus,ac.currentTime,.05);music()};m.querySelector('#vs').oninput=e=>{OPT.snd=SAVE.snd=+e.target.value;if(sfxBus)sfxBus.gain.value=OPT.snd};m.querySelector('#vs').onchange=()=>sfx('sword');
  m.querySelector('[data-f]').disabled=!canFull&&alone();m.querySelector('[data-f]').onclick=()=>{if(!canFull)return guide_();OPT.full=SAVE.full=!OPT.full;if(!OPT.full&&isFull())(document.exitFullscreen||document.webkitExitFullscreen).call(document);persist();draw()};
  m.querySelector('[data-p]').onclick=()=>{SAVE.paint=!SAVE.paint;persist();draw();if(MODE!=='menu'&&!busy)render()};m.querySelector('[data-x]').onclick=()=>{persist();m.remove();if(MODE==='menu')home()}};draw();document.body.append(m)}
-$('#end').onclick=async()=>{if(busy||G.turn||G.over)return;busy=true;sel=null;const g=G;render();await muster(0);if(g!==G||G.over){busy=false;return}await autoAttack(0);if(g!==G||G.over){busy=false;return}
- if(G.extra){G.extra=false;begin(0)}else{begin(1);await ai();await muster(1);await autoAttack(1);if(g!==G)return;if(!G.over)begin(0)}busy=false;if(!G.over)render()};
+$('#end').onclick=async()=>{if(busy||G.turn||G.over)return;busy=true;sel=null;const g=G;render();await autoAttack(0);if(g===G&&!G.over)await refill(0);if(g!==G||G.over){busy=false;return}
+ if(G.extra){G.extra=false;begin(0)}else{begin(1);await ai();await autoAttack(1);if(g===G&&!G.over)await refill(1);if(g!==G)return;if(!G.over)begin(0)}busy=false;if(!G.over)render()};
 async function ai(){const g=G,me=G.p[1],stop=()=>g!==G||g.over;await wait(420);if(stop())return;
- if(me.max<Math.min(10,TUNE.cap+G.stage.tier)&&me.hand.length>3){sacrifice(1,[...me.hand].sort((a,b)=>b.c-a.c)[canPlay(1,me.hand[0])?0:me.hand.length-1]);render();await wait(500)}
+ if(me.max<10+G.stage.tier&&me.hand.length>1){sacrifice(1,[...me.hand].sort((a,b)=>b.c-a.c)[canPlay(1,me.hand[0])?0:me.hand.length-1]);render();await wait(500)}
  for(let n=0;n<Math.min(5,TUNE.plays+G.stage.tier)&&!stop();n++){let c,a;for(const x of[...me.hand].sort((a,b)=>b.c-a.c)){a=choose(1,x);if(a){c=x;break}}if(!c)break;await play(1,c,...a);if(stop())return;await wait(240)}
  if(!stop()&&canUlt(1)){await ultimate(1);if(stop())return}
  if(!stop()&&!me.used&&me.mana>=skc(me.hero)&&(G.stage.tier>0||G.stage.s>1))await skill(1);await wait(300)}
@@ -2127,7 +2130,7 @@ function profile(){const m=box(`<h2>ข้อมูลผู้เล่น</h2>
  let sure=false;$m('[data-i]').onclick=()=>{const t=$m('#cd').value;if(!t.trim())return tell('ยังไม่ได้วางรหัส');if(!sure){sure=true;return tell('ความคืบหน้าในเครื่องนี้จะถูกแทนที่ กดอีกครั้งเพื่อยืนยัน')}sure=false;if(unpack(t)){m.remove();home()}else tell('รหัสไม่ถูกต้อง ความคืบหน้าเดิมยังอยู่ครบ')}}
 function goFull(){if(canFull){if(isFull())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else try{Promise.resolve((root.requestFullscreen||root.webkitRequestFullscreen).call(root)).catch(guide_)}catch(e){guide_()}}else guide_()}
 function guide_(){box(`<h2>เล่นเต็มจอบน iPhone</h2><p>Safari บน iPhone ไม่ให้เกมกดเต็มจอเอง ต้องเปิดจากไอคอนบนหน้าจอโฮม</p><ol><li>เปิดลิงก์เกมนี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ <b>􀈂</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>เปิด <b>เปิดเป็นเว็บแอป</b> ถ้ามีให้เลือก แล้วกดเพิ่ม</li><li>เข้าเกมจากไอคอนนั้น</li></ol><p>แอปบนหน้าจอโฮมเก็บความคืบหน้าแยกจาก Safari ย้ายได้ด้วยรหัสในหน้าข้อมูลผู้เล่น (แตะรูปมุมซ้ายบน)</p>`.replace('􀈂',''))}
-function rules(){const L=[['4 มหาอำนาจ','ฮีโร่ 16 ตัวแบ่งเป็น 4 ฝ่าย ฝ่ายละ 4 ตัว ทุกตัวมีพลังประจำตัวและท่าไม้ตายของตัวเอง และได้พลังร่วมของฝ่ายโดยไม่ต้องกด: '+DOMAIN.slice(1).map(d=>`${d.n} (${d.p[1]})`).join(' · ')],['แผนที่และบอส','ทุกด่านมีบอสของตัวเอง ปราบทีละตัวตามเส้นทางเพื่อเปิดด่านถัดไป ลากเพื่อเลื่อนแผนที่ จีบนิ้วเพื่อซูม แตะหมุดเพื่อดูบอสและพลังของมัน ระหว่างสู้แตะป้ายพลังบอสเพื่ออ่านซ้ำได้'],['ความสามารถใหม่','ต้านเวท 🔮 เวท กับดัก ไฟ และแช่แข็งไม่มีผล · คำรามศึก ทำดาเมจแล้วทั้งทีม +2 จนจบตา · เพลิงผลาญ 🔥 เผาต่อเนื่อง 2 ตา · กลืนวิญญาณ ฆ่าแล้วโตขึ้นถาวร'],['เศษวิญญาณ ✦','ได้จากการแปลงการ์ดใบที่ 3 ขึ้นไปในคลังการ์ด และจากเควส ใช้สร้างการ์ดที่อยากได้: เปิดการ์ดในคลังแล้วกด “สร้าง”'],['ตั๋ว 🎫','ใช้อัญเชิญการ์ด 1 ใบแทนเพชร ได้จากของขวัญ 7 วัน เควส และภารกิจ'],['เด็คหลายชุด','เก็บได้ 5 ชุดในหน้าจัดเด็ค แต่ละชุดจำฮีโร่ของตัวเอง และทดลองได้ในโหมดฝึกซ้อม'],['เป้าหมาย','ลดเลือดฮีโร่ศัตรูให้เหลือ 0 (หัวหน้าส่วนใหญ่มีเลือด 30 บางตัวมากหรือน้อยกว่านี้ ดูได้ในคลังการ์ด)'],['สนาม','ฝั่งละ 5 ช่อง เลือกวางยูนิตช่องไหนก็ได้ที่ว่าง'],['โจมตี','กดจบตาแล้วยูนิตตีเองจากซ้ายไปขวา ตีช่องที่ตรงกัน ถ้าช่องตรงข้ามว่างจึงตีฮีโร่ ผู้โจมตีไม่โดนสวนกลับ ยกเว้นเป้าหมายมีเกราะสะท้อนหรือยืนบนกำแพงหนาม ตัวที่ตี 3 หรือ 5 ช่องจะออกท่าครบทุกครั้ง ช่องด้านข้างที่ว่าง ฮีโร่โดนช่องละ 1 ยกเว้นข้างช่องนั้นมีตัวป้องกัน'],['เกราะ 🛡️','ลดดาเมจทุกครั้งตามตัวเลข เช่น โดน 10 มีเกราะ 3 เสียเลือด 7 (โดนอย่างน้อย 1)'],['เกราะสะท้อน 🪞','ทุกครั้งที่ถูกยูนิตโจมตี ผู้โจมตีโดนตามตัวเลข ยูนิตยิงไกลไม่โดน'],['★ ท่าไม้ตาย',`เกจเพิ่ม 1 ทุกต้นตา ครบ ${FULLG} กดใช้ฟรีที่ปุ่มดาวข้างปุ่มจบตา บอสก็มีท่าไม้ตาย`],['ตีหลายช่อง','บางใบตีได้ 3 หรือ 5 ช่อง โดยตีทีละช่อง แต่พลังโจมตีต่ำกว่า ถ้าโดนสะท้อนจนตายกลางทางจะตีต่อไม่ได้'],['คอมโบ','แม่ทัพ โล่หมู่ ผู้รักษา และฝูง มีผลกับยูนิตช่องติดกัน'],['การ์ดฝังพื้น','แท่นพลัง บ่อฟื้นฟู และหนาม ฝังช่องฝั่งเรา ส่วนกับดักฝังช่องศัตรู กับดักของศัตรูจะมองไม่เห็น'],['พลังเวท','เพิ่มสูงสุด 1 ทุกตา เต็มที่ 10'],['เผาการ์ด','ลากลงช่อง 🔥 ได้ตาละ 1 ใบ พลังเวทสูงสุด +1 การ์ดที่มีป้าย 🔥 มุมบนมีผลพิเศษ: '+Object.keys(BURN).map(k=>BICON[k]+' '+BURN[k]).join(' / ')],['อ่านการ์ด','แตะการ์ดในมือค้าง หรือแตะยูนิตในสนาม'],['ยูนิตใหม่','รอ 1 ตา ยกเว้นบุกทันที'],...Object.values(LINE).map(x=>x.split(': ')),['พลังฮีโร่','ใช้ 2 พลังเวท ตาละครั้ง'],['เติมการ์ด','ต้นตาเติมการ์ดบนมือให้ครบ 5 ใบ พอกดจบตา ช่องที่ยังว่างจะมียูนิตจากเด็คลงมาเติมเองโดยไม่เสียพลังเวท แล้วจึงเริ่มโจมตี (เลือกตัวราคาไม่เกินราวครึ่งหนึ่งของพลังเวทก่อน ตัวใหญ่ควรวางเอง) อยากได้ตัวไหนช่องไหน ให้วางเองก่อนจบตา'],['เด็คหมด','เมื่อเด็คหมด ทุกครั้งที่จบตา หัวหน้าเสียเลือด 1 ต่อช่องที่ยังว่าง และถ้าศึกยืดถึงตาที่ 30 หัวหน้าทั้งสองฝั่งจะเริ่มเสียเลือดทุกตา']];
+function rules(){const L=[['4 มหาอำนาจ','ฮีโร่ 16 ตัวแบ่งเป็น 4 ฝ่าย ฝ่ายละ 4 ตัว ทุกตัวมีพลังประจำตัวและท่าไม้ตายของตัวเอง และได้พลังร่วมของฝ่ายโดยไม่ต้องกด: '+DOMAIN.slice(1).map(d=>`${d.n} (${d.p[1]})`).join(' · ')],['แผนที่และบอส','ทุกด่านมีบอสของตัวเอง ปราบทีละตัวตามเส้นทางเพื่อเปิดด่านถัดไป ลากเพื่อเลื่อนแผนที่ จีบนิ้วเพื่อซูม แตะหมุดเพื่อดูบอสและพลังของมัน ระหว่างสู้แตะป้ายพลังบอสเพื่ออ่านซ้ำได้'],['ความสามารถใหม่','ต้านเวท 🔮 เวท กับดัก ไฟ และแช่แข็งไม่มีผล · คำรามศึก ทำดาเมจแล้วทั้งทีม +2 จนจบตา · เพลิงผลาญ 🔥 เผาต่อเนื่อง 2 ตา · กลืนวิญญาณ ฆ่าแล้วโตขึ้นถาวร'],['เศษวิญญาณ ✦','ได้จากการแปลงการ์ดใบที่ 3 ขึ้นไปในคลังการ์ด และจากเควส ใช้สร้างการ์ดที่อยากได้: เปิดการ์ดในคลังแล้วกด “สร้าง”'],['ตั๋ว 🎫','ใช้อัญเชิญการ์ด 1 ใบแทนเพชร ได้จากของขวัญ 7 วัน เควส และภารกิจ'],['เด็คหลายชุด','เก็บได้ 5 ชุดในหน้าจัดเด็ค แต่ละชุดจำฮีโร่ของตัวเอง และทดลองได้ในโหมดฝึกซ้อม'],['เป้าหมาย','ลดเลือดฮีโร่ศัตรูให้เหลือ 0 (หัวหน้าส่วนใหญ่มีเลือด 30 บางตัวมากหรือน้อยกว่านี้ ดูได้ในคลังการ์ด)'],['สนาม','ฝั่งละ 5 ช่อง เลือกวางยูนิตช่องไหนก็ได้ที่ว่าง'],['โจมตี','กดจบตาแล้วยูนิตตีเองจากซ้ายไปขวา ตีช่องที่ตรงกัน ถ้าช่องตรงข้ามว่างจึงตีฮีโร่ ผู้โจมตีไม่โดนสวนกลับ ยกเว้นเป้าหมายมีเกราะสะท้อนหรือยืนบนกำแพงหนาม ตัวที่ตี 3 หรือ 5 ช่องจะออกท่าครบทุกครั้ง ช่องด้านข้างที่ว่าง ฮีโร่โดนช่องละ 1 ยกเว้นข้างช่องนั้นมีตัวป้องกัน'],['เกราะ 🛡️','ลดดาเมจทุกครั้งตามตัวเลข เช่น โดน 10 มีเกราะ 3 เสียเลือด 7 (โดนอย่างน้อย 1)'],['เกราะสะท้อน 🪞','ทุกครั้งที่ถูกยูนิตโจมตี ผู้โจมตีโดนตามตัวเลข ยูนิตยิงไกลไม่โดน'],['★ ท่าไม้ตาย',`เกจเพิ่ม 1 ทุกต้นตา ครบ ${FULLG} กดใช้ฟรีที่ปุ่มดาวข้างปุ่มจบตา บอสก็มีท่าไม้ตาย`],['ตีหลายช่อง','บางใบตีได้ 3 หรือ 5 ช่อง โดยตีทีละช่อง แต่พลังโจมตีต่ำกว่า ถ้าโดนสะท้อนจนตายกลางทางจะตีต่อไม่ได้'],['คอมโบ','แม่ทัพ โล่หมู่ ผู้รักษา และฝูง มีผลกับยูนิตช่องติดกัน'],['การ์ดฝังพื้น','แท่นพลัง บ่อฟื้นฟู และหนาม ฝังช่องฝั่งเรา ส่วนกับดักฝังช่องศัตรู กับดักของศัตรูจะมองไม่เห็น'],['พลังเวท','เริ่มที่ 2 และไม่เพิ่มเอง ต้องเผาการ์ดตาละ 1 ใบ จะได้พลังเวทสูงสุด +1 ใช้ได้ทันทีในตานั้น ไม่มีเพดาน ต้นตาพลังเวทเติมเต็มเสมอ'],['เผาการ์ด','ลากลงช่อง 🔥 ได้ตาละ 1 ใบ พลังเวทสูงสุด +1 การ์ดที่มีป้าย 🔥 มุมบนมีผลพิเศษ: '+Object.keys(BURN).map(k=>BICON[k]+' '+BURN[k]).join(' / ')],['อ่านการ์ด','แตะการ์ดในมือค้าง หรือแตะยูนิตในสนาม'],['ยูนิตใหม่','รอ 1 ตา ยกเว้นบุกทันที'],...Object.values(LINE).map(x=>x.split(': ')),['พลังฮีโร่','ใช้ 2 พลังเวท ตาละครั้ง'],['เติมการ์ด','พอยูนิตของเราโจมตีครบแล้ว การ์ดจากเด็คจะมาเติมมือให้ครบ 5 ใบ ใบที่เหลืออยู่จะอยู่ช่องเดิม ส่วนการ์ดในสนามต้องวางจากมือเองทุกใบ'],['เด็คหมด','เมื่อเด็คหมด ตอนเติมมือ หัวหน้าเสียเลือด 1 ต่อการ์ดที่ขาดจาก 5 ใบ และถ้าศึกยืดถึงตาที่ 30 หัวหน้าทั้งสองฝั่งจะเริ่มเสียเลือดทุกตา']];
  screen(header('กติกา')+L.map(x=>`<p class="s" style="text-align:left;width:100%"><b style="color:#ffe08a">${x[0]}</b><br>${x[1]}</p>`).join(''));wire()}
 const wire=()=>on('[data-home]',home);
 // ---------- the world map ----------
