@@ -1003,7 +1003,7 @@ i.flame{clip-path:inset(3px)}
 <canvas id="gl"></canvas>
 <canvas id="fx"></canvas>
 <script src="art2.js"></script>
-<script src="art3.js"></script><script src="art4.js"></script><script src="tune.js"></script>
+<script src="art3.js"></script><script src="art4.js"></script><script src="eonult.js" defer></script><script src="tune.js"></script>
 <script>
 let PACE=1;const DUEL=1.05,CAST=.88,setTimeout=(f,ms=0,...a)=>window.setTimeout(f,ms*PACE,...a);
 {const A_=Element.prototype.animate;if(A_)Element.prototype.animate=function(k,o){if(PACE!==1){o=typeof o==='number'?{duration:o}:{...o};if(o.duration)o.duration*=PACE;if(o.delay)o.delay*=PACE}return A_.call(this,k,o)}}
@@ -2936,7 +2936,7 @@ async function lordUlt(p,k,foes,mine,h){const g=G,e=foe(p),top=(l,n)=>[...l].sor
 const brisk=f=>async function(...a){const mine=PACE===DUEL;if(mine)PACE=CAST;try{return await f(...a)}finally{if(mine&&PACE===CAST)PACE=DUEL}};
 play=brisk(play);skill=brisk(skill);ultimate=brisk(ultimate);
 async function ultimate(p){if(!p)tally('ult');const g=G,q=G.p[p],e=foe(p),k=q.ultk,[name,desc]=ULTS[k],h=q.hero.h;why(`ไม้ตาย “${name}”`,q.hero.id);q.ult=0;say(`★ ${name}: ${desc}`);
- HEROCINE(q.hero,name,desc,h,p);SFX.rare();setTimeout(()=>{quake();noise(.9,.5,900,50)},350);setTimeout(()=>quake(1.6),1650);await wait(2000);if(g!==G)return;
+ SFX.rare();const film_=window.EONFILM&&EONFILM.can(q)?EONFILM.play(q.hero,name,desc):null;if(film_)await film_;else{HEROCINE(q.hero,name,desc,h,p);setTimeout(()=>{quake();noise(.9,.5,900,50)},350);setTimeout(()=>quake(1.6),1650);await wait(2000);}if(g!==G)return;
  const mine=units(p),foes=[...units(e)],side=p?'#r10':'#r00',other=p?'#r00':'#r10';
  if(k!=='eon')flare($(['storm','freeze','drain','poison','execute','tide','sever','stars'].includes(k)?other:side),'circle',h,420);quake();
  if(k!=='eon')glUltimate(p,{griffin:'pack',execute:'drain',tide:'freeze',rewind:'revive',clone:'revive',sever:'drain'}[k]||k,h);
@@ -3579,5 +3579,82 @@ window.FRAME={
  wear(p,c){const q=G.p[p];q.frame=c.frame;if(c.frame==='sand'&&q.ultk)q.ult=Math.min(FULLG,q.ult+1);const el=$('#h'+p);burst(el,c.h,34);ring(el,c.h);coil(el,c.h);pop(el,c.n,`hsl(${c.h},100%,75%)`);sfx('armor',0,.9);render()},
  turn(p){const q=G.p[p],k=q.frame;if(!k)return;const el=$('#h'+p);if(k==='sand'&&q.ultk)q.ult=Math.min(FULLG,q.ult+1);if(k==='sage'){q.mana+=1;pop(el,'พลังเวท +1','#8fd4ff')}if(k==='king'&&units(p).length)units(p).forEach(u=>grow(p,u,1,0))},
  paint(){if(!G)return;for(const p of[0,1]){const el=$('#h'+p);if(!el)continue;const k=G.p[p].frame||'';let f=el.querySelector(':scope>.hfr');if(!k){f&&f.remove();continue}const host=el.querySelector('.port')||el;f=host.querySelector('.hfr');if(!f){f=document.createElement('i');f.className='hfr';host.append(f)}if(f._k!==k){f._k=k;f.style.backgroundImage=`url(${worn[k]})`;f.style.setProperty('--h',FRAMES[k][2])}}}};
+})();
+</script><style>
+.eon_{position:fixed;inset:0;z-index:96;background:#04020a;overflow:hidden;animation:eon_in .16s ease-out}
+@keyframes eon_in{from{opacity:0;transform:scale(1.12)}}
+.eon_ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.eon_ .ed{mix-blend-mode:screen}
+.eon_ .en{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:9%;max-width:46%;color:#fff;pointer-events:none}
+.eon_ small{display:block;font-size:13px;color:#ffe9b0;text-shadow:0 0 6px #000,0 0 6px #000}
+.eon_ h3{margin:2px 0 6px;font-size:clamp(24px,5vw,42px);font-weight:900;line-height:1.15;text-shadow:0 0 6px #000,0 0 16px #9a5cff,0 0 34px #9a5cff,0 3px 0 #2a0e66}
+.eon_ p{margin:0;font-size:12px;line-height:1.5;background:#08041acc;border-left:3px solid #b98cff;border-radius:6px;padding:5px 10px}
+.eon_ em{position:absolute;right:14px;bottom:10px;font-size:11px;color:#fff9;text-shadow:0 0 4px #000;pointer-events:none}
+</style><script>// v79: Aeon's ultimate plays the user's own sixteen key pictures as one smooth film: each picture keeps moving, the next
+// one grows out of it along the measured motion, with flashes, shock rings and arcane dust on the beats
+(()=>{
+const HERO=457,N=16;
+// seconds each picture owns, and the beats that flash
+const DUR=[.46,.26,.24,.22,.22,.24,.34,.22,.22,.2,.2,.2,.24,.24,.3,.62],FLASH={0:.55,5:.6,10:.5,12:.8,15:1};
+const AT=[];let T=0;for(const d of DUR){AT.push(T);T+=d}
+let IMG=null,FLOW=null,ready=null;
+const load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+function prepare(){if(!ready&&window.EONULT)ready=Promise.all([Promise.all(EONULT.f.map(load)),Promise.all(EONULT.v.map(load))]).then(([a,b])=>{IMG=a;FLOW=b;return true}).catch(()=>false);return ready}
+addEventListener('load',()=>setTimeout(prepare,1200));
+const VS='attribute vec2 a;varying vec2 u;void main(){u=a*vec2(.5,-.5)+.5;gl_Position=vec4(a,0,1);}';
+const FS=`precision highp float;varying vec2 u;uniform sampler2D A,B,F,R;uniform float x,t,m,trust,flash,za,zb,shock;uniform vec2 C,pa,pb;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+vec2 cover(vec2 q){return (q-.5)*C+vec2(.5,.43);}
+void main(){
+ vec2 q=cover(u);vec2 d=q-vec2(.5,.46);float r=length(d*vec2(1.5,1.));
+ q+=normalize(d+1e-4)*sin((r-shock*1.3)*38.)*.018*exp(-pow((r-shock*1.3)*9.,2.))*step(.001,shock)*(1.-shock);
+ float e=smoothstep(0.,1.,x);
+ vec2 fa=(texture2D(F,q).rg*2.-1.)*m*trust,fb=(texture2D(R,q).rg*2.-1.)*m*trust;
+ vec2 ua=(q-.5-pa)/za+.5-fa*e, ub=(q-.5-pb)/zb+.5-fb*(1.-e);
+ float k=smoothstep(.18,.82,x+(n(q*vec2(7.,5.)+t*.7)-.5)*.45*sin(x*3.14159));
+ vec3 ca=vec3(0),cb=vec3(0);float blur=sin(x*3.14159)*.035*(1.-trust*.6);
+ for(int i=0;i<5;i++){float s=1.-blur*float(i)/4.;ca+=texture2D(A,(ua-.5)*s+.5).rgb;cb+=texture2D(B,(ub-.5)*(2.-s)+.5).rgb;}
+ vec3 c=mix(ca,cb,k)/5.;
+ float l=dot(c,vec3(.3,.6,.1));c+=vec3(.55,.3,1.)*pow(l,3.)*.22*(.6+.4*sin(t*9.));
+ vec2 dd=u-.5;float a=atan(dd.y,dd.x);c+=vec3(.6,.45,1.)*pow(n(vec2(a*22.,t*9.)),7.)*smoothstep(.25,.7,length(dd))*1.4*sin(x*3.14159);
+ c+=vec3(.92,.85,1.)*flash*(1.-.45*length(dd));
+ c*=1.-.45*smoothstep(.45,.85,length(dd));
+ gl_FragColor=vec4(c,1.);}`;
+function film(hero,name,desc){
+ const m=document.createElement('div');m.className='eon_';m.innerHTML=`<canvas class="ev"></canvas><canvas class="ed"></canvas><div class="en"><small>${hero.n}</small><h3>${name}</h3><p>${desc}</p></div><em>แตะเพื่อข้าม</em>`;
+ document.body.append(m);
+ const cv=m.querySelector('.ev'),dv=m.querySelector('.ed'),gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl){m.remove();return false}
+ const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.min(1280,Math.round(innerWidth*dpr)),H=cv.height=Math.round(W*innerHeight/innerWidth);dv.width=innerWidth;dv.height=innerHeight;const g=dv.getContext('2d');
+ const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);
+ if(!gl.getProgramParameter(P,gl.LINK_STATUS)){window.EON_ERR=gl.getProgramInfoLog(P);m.remove();return false}
+ gl.useProgram(P);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const la=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
+ const tex=img=>{const o=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o);for(const[k,v]of[['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);return o};
+ const TI=IMG.map(tex),TF=FLOW.map(tex),still_=tex(new ImageData(new Uint8ClampedArray([128,128,0,255]),1,1));
+ const U={};for(const k of['A','B','F','R','x','t','m','trust','flash','za','zb','shock','C','pa','pb'])U[k]=gl.getUniformLocation(P,k);['A','B','F','R'].forEach((k,i)=>gl.uniform1i(U[k],i));
+ // cover the screen, but never cut away more than a third of the picture
+ const ia=EONULT.w/EONULT.h,sa=W/H,cy=Math.max(.72,ia/sa);gl.uniform2f(U.C,sa/ia*cy,cy);gl.uniform1f(U.m,EONULT.m);gl.viewport(0,0,W,H);
+ const D=Array.from({length:60},()=>({a:Math.random()*6.283,r:Math.random(),v:.4+Math.random(),s:.6+Math.random()*2.4}));
+ const cam=i=>[(i%3-1)*.012,(i%2?1:-1)*.008];let t0=0,done=false,raf=0;
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);m.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});setTimeout(()=>{m.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()},240)};
+ m.addEventListener('pointerdown',e=>{e.stopPropagation();if(performance.now()-t0>500)end()});
+ function draw(sec){const t=Math.min(sec,T-.001);let i=N-1;while(i&&AT[i]>t)i--;const j=Math.min(i+1,N-1),f=(t-AT[i])/DUR[i];
+  const x=i===j?0:Math.max(0,(f-.34)/.66),push=v=>1.02+.075*v;
+  [TI[i],TI[j],i<N-1?TF[i*2]:still_,i<N-1?TF[i*2+1]:still_].forEach((o,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,o)});
+  const ca=cam(i),cb=cam(j);gl.uniform1f(U.x,x);gl.uniform1f(U.t,sec);gl.uniform1f(U.trust,i<N-1?EONULT.t[i]:0);gl.uniform1f(U.za,push((f+.5)/1.5));gl.uniform1f(U.zb,push((x*.5)/1.5)+.045*(1-x));
+  gl.uniform2f(U.pa,ca[0]*f,ca[1]*f);gl.uniform2f(U.pb,cb[0]*(x-1)*.4,cb[1]*(x-1)*.4);
+  let fl=0,sk=0;for(const k in FLASH){const d=sec-AT[k];if(d>=0&&d<.3)fl=Math.max(fl,FLASH[k]*Math.pow(1-d/.3,2));if(+k&&d>=0&&d<.6)sk=Math.max(.001,d/.6)}
+  gl.uniform1f(U.flash,fl+Math.max(0,sec-T+.14)*4);gl.uniform1f(U.shock,sk);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  const w=dv.width,h=dv.height;g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter';
+  for(const q of D){const l=(sec*.55*q.v+q.r)%1,rr=(.06+l*.75)*w,px=w/2+Math.cos(q.a+l*.7)*rr,py=h*.48+Math.sin(q.a+l*.7)*rr*.62;g.strokeStyle=`rgba(${190+q.s*20|0},150,255,${Math.sin(l*3.14159)*.75})`;g.lineWidth=q.s*(.4+l);g.beginPath();g.moveTo(px,py);g.lineTo(px-Math.cos(q.a+l*.7)*26*l,py-Math.sin(q.a+l*.7)*16*l);g.stroke()}}
+ m._draw=draw;m._end=end;
+ const tick=now=>{if(done)return;t0=t0||now;const sec=(now-t0)/1000;if(sec>=T){end();return}draw(sec);raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);
+ const n=m.querySelector('.en');n.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none',offset:.08},{opacity:1,offset:.45},{opacity:0,offset:.56},{opacity:0}],{duration:T*1000,fill:'both'});
+ const beat=(k,f)=>setTimeout(()=>{if(!done&&m.isConnected)f()},AT[k]*1000);beat(5,()=>sfx('time'));beat(12,()=>{quake(1.4);noise(.9,.5,900,50)});beat(15,()=>quake(1.8));
+ return true}
+window.EONFILM={length:T*1000,can:q=>q.hero.id===HERO&&!!IMG&&!(typeof still!=='undefined'&&still),
+ // resolves when the film is over or skipped
+ play(hero,name,desc){if(!film(hero,name,desc))return null;return new Promise(ok=>{const c=setInterval(()=>{if(!document.querySelector('.eon_')){clearInterval(c);ok()}},80)})},prepare};
 })();
 </script></body></html>
