@@ -3804,4 +3804,45 @@ eyes&&eyes.addEventListener('animationend',()=>eyes.classList.remove('on','red')
 #app#app#app#app#app #b0>b:not(#_){left:calc(var(--ox) + var(--u)*661)!important;top:calc(var(--oy) + var(--u)*253)!important;margin:0!important}
 #app .glass#b1 .tube>.fr_::after,#app .glass#b0 .tube>.fr_::before{display:none}
 }
-</style></body></html>
+</style><style>
+#app>#eyes{opacity:0!important;animation:none!important}
+#app>.eyefire{position:absolute;z-index:9;pointer-events:none}#app>.eyefire[hidden]{display:none}
+@media (orientation:portrait){#app>.eyefire{display:none}}
+</style><script>// v87: living fire in the skulls' eyes. A small flame always burns there; when either hero is struck it bursts:
+// crimson for our hero, golden for the enemy hero. Two small canvases and ready-made sprites, so it stays light
+(()=>{
+const app=document.getElementById('app'),eyes=document.getElementById('eyes');if(!app||!eyes)return;
+const spr=(w,h,stops,tear)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.translate(w/2,tear?h*.68:h/2);if(tear)g.scale(1,h/w*.95);
+ const q=g.createRadialGradient(0,0,0,0,0,w/2*(tear?.68:1));stops.forEach(([o,s])=>q.addColorStop(o,s));g.fillStyle=q;
+ if(tear){const r=w*.34;g.beginPath();g.moveTo(0,-r*2.1);g.bezierCurveTo(r*.35,-r*1.1,r,-r*.6,r,0);g.arc(0,0,r,0,Math.PI);g.bezierCurveTo(-r,-r*.6,-r*.35,-r*1.1,0,-r*2.1);g.fill()}else g.fillRect(-w/2,-h/2,w,h);return c};
+const SET=[// 0 our hero: crimson, 1 enemy hero: golden fire
+ {halo:spr(128,128,[[0,'rgba(255,60,40,.95)'],[.3,'rgba(255,10,20,.5)'],[1,'rgba(160,0,10,0)']]),core:spr(64,64,[[0,'#fff'],[.25,'#ffd9c0'],[.5,'rgba(255,60,40,.9)'],[1,'rgba(255,0,20,0)']]),fl:spr(40,72,[[0,'#fff2d8'],[.35,'#ff8a4a'],[.75,'rgba(255,20,24,.85)'],[1,'rgba(190,0,16,0)']],1)},
+ {halo:spr(128,128,[[0,'rgba(255,190,60,.95)'],[.3,'rgba(255,120,10,.5)'],[1,'rgba(180,60,0,0)']]),core:spr(64,64,[[0,'#fff'],[.25,'#fff3b8'],[.5,'rgba(255,170,40,.9)'],[1,'rgba(255,110,0,0)']]),fl:spr(40,72,[[0,'#fffbe0'],[.35,'#ffd24a'],[.75,'rgba(255,130,16,.85)'],[1,'rgba(200,60,0,0)']],1)}];
+const side=[0,1].map(()=>{const c=document.createElement('canvas');c.className='eyefire';app.append(c);return{c,g:c.getContext('2d'),p:[]}});
+let u=1,seenW=0,seenH=0,t0=-9,who=0,last=0,sparks=[];
+function lay(){const a=app.getBoundingClientRect(),q=[...eyes.children].map(e=>{const r=e.getBoundingClientRect();return[r.x-a.x+r.width/2,r.y-a.y+r.height/2]});if(q.length<12||!q[0][0])return false;
+ u=(q[4][0]-q[0][0])/55||1;const d=Math.min(devicePixelRatio||1,2);
+ side.forEach((s,i)=>{const p=q.slice(i*6,i*6+6),x0=p[0][0]-30*u,y0=p[0][1]-40*u,w=p[5][0]-p[0][0]+60*u,h=66*u;s.c.style.cssText=`left:${x0}px;top:${y0}px;width:${w}px;height:${h}px`;s.c.width=Math.ceil(w*d);s.c.height=Math.ceil(h*d);s.d=d;s.w=w;s.h=h;s.p=p.map(([x,y])=>[x-x0,y-y0])});
+ seenW=innerWidth;seenH=innerHeight;return true}
+function draw(now){const e=now-t0,up=e<0?0:Math.min(1,e/.09),B=e<2?up*Math.pow(1-Math.max(0,e-.35)/1.65,1.6):0,k=e<2?B:0,S=SET[k>.02?who:0],fl=.86+.14*Math.sin(now*23)*Math.sin(now*9.1);
+ side.forEach((s,si)=>{const g=s.g;g.setTransform(s.d,0,0,s.d,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,s.w,s.h);g.globalCompositeOperation='lighter';
+  const put=(im,x,y,w,h,a,r)=>{if(a<.01)return;g.globalAlpha=Math.min(1,a);if(r){g.save();g.translate(x,y);g.rotate(r);g.drawImage(im,-w/2,-h/2,w,h);g.restore()}else g.drawImage(im,x-w/2,y-h/2,w,h)};
+  s.p.forEach(([x,y],i)=>{const o=i*1.7+si*4.1;
+   // light thrown on the bone
+   put(S.halo,x,y,(13+34*k)*u,(13+30*k)*u,(.5+.5*k)*fl);
+   // tongues of flame rising out of the socket
+   const n=5+Math.round(k*4);for(let j=0;j<n;j++){const l=(now*(1.25+(j%3)*.32+k*.7)+j/n+o)%1,rise=(6.5+19*k)*u,w=(3.6+3.4*k)*u*(1-l*.72),sway=Math.sin(now*6+j*2.1+o+l*4)*(.7+1.5*k)*u*l*1.6;
+    put(S.fl,x+sway+((j%3)-1)*.7*u,y-l*rise-w*.5,w,w*1.9,Math.min(1,l*7)*(1-l)*(1.05+k*.4),sway*.05)}
+   put(S.core,x,y,(5+7*k)*u,(4.6+6*k)*u,(.92+.08*k)*fl);
+   if(k>.05){put(S.core,x,y,(46*k)*u,2.3*u,k*.95);put(S.core,x,y,1.8*u,(26*k)*u,k*.8)}});
+  // sparks
+  for(const q of sparks){if(q.s!==si)continue;const a=now-q.t;if(a<0||a>q.l)continue;put(S.core,q.x+q.vx*a,q.y+q.vy*a+22*u*a*a,q.r*u,q.r*u,1-a/q.l)}});
+ sparks=sparks.filter(q=>now-q.t<q.l)}
+function burst(p){const now=performance.now()/1000;if(now-t0<.12&&who===p)return;t0=now;who=p;window.EYEFIRE_=(window.EYEFIRE_||0)+1;
+ side.forEach((s,si)=>s.p.forEach(([x,y])=>{for(let i=0;i<5;i++)sparks.push({s:si,x,y,t:now+Math.random()*.12,vx:(Math.random()-.5)*46*u,vy:-(14+Math.random()*34)*u,l:.45+Math.random()*.6,r:1.4+Math.random()*1.8})}))}
+const d0=damage;damage=function(p,t,n){const r=d0.apply(this,arguments);if(t==='hero'&&n>0)burst(p);return r};
+window.EYEFIRE={burst,draw,lay};
+(function tick(ms){requestAnimationFrame(tick);const on=typeof G!=='undefined'&&G&&G.p&&MODE!=='menu'&&innerWidth>innerHeight&&!document.hidden;side.forEach(s=>s.c.hidden=!on);if(!on)return;
+ const now=performance.now()/1000,hot=now-t0<2;if(now-last<(hot?.015:.032))return;last=now;if((seenW!==innerWidth||seenH!==innerHeight||!side[0].p.length)&&!lay())return;draw(now)})();
+})();
+</script></body></html>
