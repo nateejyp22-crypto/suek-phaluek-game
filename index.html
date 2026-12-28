@@ -3895,6 +3895,8 @@ venomFx=function(el,...a){return/^กับดัก/.test(WHY||'')&&FX9.play(el
 #app#app#app#app#app .hero .port>img.art,#app#app#app#app#app .hero .port>.lv{top:0!important;height:100%!important}
 #app#app#app#app#app .hero .port>img.art{object-position:50% 4%!important}
 #app#app#app#app#app .hero .port>canvas.lv{object-fit:cover!important;object-position:50% 0%!important;filter:brightness(1.08) saturate(1.06)!important}
+/* v91: a fallen card leaves its numbers behind when it goes to the pile */
+.gfly_ :is(.atk,.life,.stat,.reach),.gfly_.gfly_ .atk,.gfly_.gfly_ .life{display:none!important}
 </style><script>// v90: no thorns, no creeping vines, no bird among the skills any more. What strikes back is a hard flash of steel until its new picture is chosen
 {const knock=(el,h)=>{if(!el||still)return false;const{x,y,w}=cardBox(el);sfx('counter',0,.9);quake(.7);light(x,y,h,200,480,.9);spark(x,y,h,24,9,4);GLX.add('shock',{x,y,w:w*.95,hh:w*.95,h,dur:460,m:0});el.animate?.([{transform:'none'},{transform:'translateY(-9px) scale(1.05)',offset:.25},{transform:'translateY(2px) scale(.97)',offset:.6},{transform:'none'}],{duration:460});return true};
 impale=(el,kind)=>{if(el&&el.dataset)el.dataset.fx=kind?'shadow':'fire';return knock(el,kind?275:42)};
