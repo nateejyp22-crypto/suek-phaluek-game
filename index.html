@@ -3901,4 +3901,32 @@ venomFx=function(el,...a){return/^กับดัก/.test(WHY||'')&&FX9.play(el
 {const knock=(el,h)=>{if(!el||still)return false;const{x,y,w}=cardBox(el);sfx('counter',0,.9);quake(.7);light(x,y,h,200,480,.9);spark(x,y,h,24,9,4);GLX.add('shock',{x,y,w:w*.95,hh:w*.95,h,dur:460,m:0});el.animate?.([{transform:'none'},{transform:'translateY(-9px) scale(1.05)',offset:.25},{transform:'translateY(2px) scale(.97)',offset:.6},{transform:'none'}],{duration:460});return true};
 impale=(el,kind)=>{if(el&&el.dataset)el.dataset.fx=kind?'shadow':'fire';return knock(el,kind?275:42)};
 brambleFx=el=>{if(!el||still)return false;const{x,y}=cardBox(el);light(x,y,42,170,480,.7);spark(x,y,42,14,7,3);return true}}
+</script><style id="v91">
+.unit>.rim,.unit>.rim.new_{display:none!important}
+.unit>.edge_{position:absolute;left:-18%;top:-18%;width:136%;height:136%;z-index:3;pointer-events:none;max-width:none!important}
+.gfly_>.edge_{display:none!important}
+.unit.lit_::after,.unit.veil_::after,.unit.time_::after{display:none!important}
+.unit.tox_::after{border-color:transparent!important;box-shadow:none!important}
+</style><script>// v91: light along the edge of a card, one colour for every power it carries. Painted loops, tinted once per colour set, drawn on one small canvas per card
+(()=>{const N=20,C=224,SRC={},TINT=new Map(),LIVE=new Set(),FLAME=new Set([4,16,96]);let asked=0,busy_=0;
+const load=()=>{if(asked)return;asked=1;const s=document.createElement('script');s.src='fx/edge.js';s.onerror=()=>{asked=0};s.onload=()=>{for(const k in EDGE9){const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=C*5;c.height=C*4;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);SRC[k]=x.getImageData(0,0,c.width,c.height).data};i.src=EDGE9[k]}delete window.EDGE9};document.head.append(s)};
+const rgb=h=>{const f=n=>{const k=(n+h/30)%12;return 255*(.56-.44*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+// several powers share the frame: each takes its own stretch and melts into the next
+const ANG=(()=>{const a=new Float32Array(C*C);for(let y=0;y<C;y++)for(let x=0;x<C;x++)a[y*C+x]=(Math.atan2(y-C/2,x-C/2)/6.28318+1.125)%1;return a})();
+// a thin dusk right under the light lets it burn on a bright board too
+const SH=(()=>{const a=new Float32Array(C*C),h=C/2.72;for(let y=0;y<C;y++)for(let x=0;x<C;x++){const d=Math.max(Math.abs(x-C/2),Math.abs(y-C/2))-h;a[y*C+x]=.55*Math.exp(-(d-1)*(d-1)/36)}return a})();
+function tint(L){const kind=FLAME.has(L[0])?'flame':'flow',key=kind+L.join();let c=TINT.get(key);if(c){TINT.delete(key);TINT.set(key,c);return c}const s=SRC[kind];if(!s||busy_)return null;busy_=1;
+ const cols=L.map(h=>rgb(h===16?27:h===4?356:h===96?88:h)),D=cols.length===2?[...cols,...cols]:cols,n=D.length,mixT=new Float32Array(C*C*3);
+ for(let i=0;i<C*C;i++){const q=ANG[i]*n,j=q|0,w=Math.min(1,Math.max(0,(q-j-.7)/.3)),a=D[j%n],b=D[(j+1)%n];for(let k=0;k<3;k++)mixT[i*3+k]=a[k]*(1-w)+b[k]*w}
+ c=document.createElement('canvas');c.width=C*5;c.height=C*4;const x=c.getContext('2d'),im=x.createImageData(C*5,C*4),o=im.data,W=C*5;
+ for(let y=0;y<C*4;y++)for(let X=0;X<W;X++){const p=(y*W+X)*4,v=s[p]/255,S=SH[(y%C)*C+X%C];if(v<.012&&S<.02)continue;const m=((y%C)*C+X%C)*3,g=Math.min(.95,Math.max(0,(v-.30)*2.2));const a=1-Math.exp(-v*v*9-v*2.2),A=a+S*(1-a),K=a/A;o[p]=(mixT[m]+(255-mixT[m])*g)*K;o[p+1]=(mixT[m+1]+(255-mixT[m+1])*g)*K;o[p+2]=(mixT[m+2]+(255-mixT[m+2])*g)*K;o[p+3]=255*A}
+ x.putImageData(im,0,0);TINT.set(key,c);if(TINT.size>5){const use=new Set([...LIVE].map(d=>d._et));for(const[k,z]of TINT){if(TINT.size<=5)break;if(z!==c&&!use.has(z)){z.width=0;TINT.delete(k)}}}return c}
+const u0=unitEl;unitEl=function(s,u,p){const r=u0.apply(this,arguments),d=s._d;if(!d||!d.isConnected)return r;
+ const L=u.cur>0?auraHues(p,u):[],k=L.join();if(d._ek===k)return r;const grew=k&&d._ek!==undefined&&L.length>=(d._eL||[]).length;d._ek=k;d._eL=L;
+ if(!k){if(d._ec){const c=d._ec;d._ec=null;LIVE.delete(d);c.animate?c.animate([{opacity:1},{opacity:0}],{duration:350}).onfinish=()=>c.remove():c.remove()}return r}
+ load();if(!d._ec){const c=document.createElement('canvas');c.className='edge_';c.width=c.height=C;d.append(c);d._ec=c;d._ex=c.getContext('2d');d._ph=Math.random()*N|0;LIVE.add(d)}
+ if(!still&&d._ec.animate)d._ec.animate(grew?[{opacity:0,transform:'scale(1.35)',filter:'brightness(2)'},{opacity:1,transform:'scale(.985)',filter:'brightness(1.7)',offset:.45},{opacity:1,transform:'none',filter:'none'}]:[{opacity:0},{opacity:1}],{duration:grew?620:400,easing:'ease-out'});return r};
+let last=0;const FT=1000/15;(function tick(ms){requestAnimationFrame(tick);if(!LIVE.size||ms-last<FT||document.hidden)return;last=ms;busy_=0;const f=ms/FT|0;
+ for(const d of LIVE){if(!d.isConnected){LIVE.delete(d);continue}const t=tint(d._eL);if(!t)continue;const i=still?3:(f+d._ph)%N;if(d._ei===i&&d._et===t)continue;d._ei=i;d._et=t;const x=d._ex;x.clearRect(0,0,C,C);x.drawImage(t,i%5*C,(i/5|0)*C,C,C,0,0,C,C)}})(0);
+window.EDGE={LIVE,TINT,tint,load}})();
 </script></body></html>
