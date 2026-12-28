@@ -2122,7 +2122,7 @@ function add(t,o){{const f=FRESH[t];if(f&&!o.raw&&!o.at&&on()){const pal=o.pal??
 cv2.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;list=[];live=false});cv2.addEventListener('webglcontextrestored',init);init();addEventListener('resize',resize);
 // compile one program at a time while the menu is up, so the first spell does not hitch
 if(gl){const first=['sim','erupt','lay','gash','gore','fog','lit','ray','stat','flip','star4','lift','comet','hand','rake','steel','sweep','shot','lume','hit','strike','charge','slash','warp'],names=[...first,...Object.keys(FS).filter(n=>!first.includes(n))],pics=['yRing','mRing','mJet','mCloud','mVort','mPuff','mGob','yJet','yCloud','yVort','yPuff','yGob','aArm','wHam','fxW','xFlame','vM','xRing','xShade','xBolt','xIce','xWater','vP','xVolt','wXbow','wBow','wBolt','vR','vB','xPower','xHeal','wAxe','wSpear','wDag','fxJ','fxS'],dry=[['sim','yRing'],['ray'],['stat'],['star4'],['lift'],['fog'],['lit'],['erupt'],['fring'],['vslash'],['lay'],['gash'],['gore'],['flip','xFlame'],['wpn','wHam'],['arm','aArm'],['comet','vM'],['hand','fxH'],['rake'],['steel','fxW'],['sweep'],['shot','fxS'],['lume'],['hit','fxJ'],['strike'],['charge']];let i=0;(function warm(){if(!gl||!OPT.gfx)return;if(i%3===2&&pics.length){if(!sheet(pics[0])&&i<90)pics.push(pics.shift());else pics.shift()}else{const n=names.shift();if(n)prog(n);else if(dry.length){const[t,s]=dry.shift();add(t,{x:-90,y:-90,w:8,dur:30,m:0,...(s?{sheet:s}:{}),F:[.5,1,.5,0],N:[.5,.5,.5,0]})}else{const m=Object.keys(IMG).find(m=>!TX[m]);if(m){sheet(m);i++;setTimeout(warm,200)}return}}i++;setTimeout(warm,45)})()}
-return{add,hold(ms){holdT=performance.now()+ms},sim:simAdd,palOf,on,sheet,put,resize,names:Object.keys(FS),clear(){list.forEach(drop);list=[]},get ok(){return!failed},get count(){return list.length},get q(){return q}}})();
+return{free(n){if(TX[n]&&!list.some(e=>e.sheet===n)){gl.deleteTexture(TX[n]);delete TX[n]}},add,hold(ms){holdT=performance.now()+ms},sim:simAdd,palOf,on,sheet,put,resize,names:Object.keys(FS),clear(){list.forEach(drop);list=[]},get ok(){return!failed},get count(){return list.length},get q(){return q}}})();
 // ---------- painted skills: six-frame sheets supplied by the player ----------
 // p = where the blow lands in each frame (0..1), t = when each frame begins, hit = moment of contact (ms), sz = frame size in px
 const SHEETS={
@@ -3845,4 +3845,50 @@ window.EYEFIRE={burst,draw,lay};
 (function tick(ms){requestAnimationFrame(tick);const on=typeof G!=='undefined'&&G&&G.p&&MODE!=='menu'&&innerWidth>innerHeight&&!document.hidden;side.forEach(s=>s.c.hidden=!on);if(!on)return;
  const now=performance.now()/1000,hot=now-t0<2;if(now-last<(hot?.015:.032))return;last=now;if((seenW!==innerWidth||seenH!==innerHeight||!side[0].p.length)&&!lay())return;draw(now)})();
 })();
+</script><script>// v89: the ten hand-made spells (ice, fire, lightning, light, shadow, poison, water, earth, nature, blood).
+// each one is a filmstrip with real transparency, kept in its own file and fetched only when a deck in play uses it
+const FX9=(()=>{
+const HIT={ice:.62,fire:.44,bolt:.98,holy:.62,shadow:1.42,poison:.4,water:.5,rock:.5,vine:.6,blood:1.0},CUT={ice:66,fire:60,bolt:57,holy:69,shadow:67,poison:71,water:67,rock:69,vine:75,blood:69};
+const OPA={fire:.72,bolt:.62,holy:.6,shadow:.94,poison:.95,vine:.98};      // how much of what lies beneath is covered; light covers less
+const HU={ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352},SND={ice:'ice',fire:'fire',bolt:'bolt',holy:'holy',shadow:'shadow',poison:'poison',water:'water',rock:'hammer',vine:'coil',blood:'claw'};
+// what a card casts, where its name alone does not say so
+const OWN={};const put=(n,...l)=>l.forEach(i=>OWN[i]=n);
+put('fire',36,41,71,74,131,140,344,354,378,406,427,430);put('ice',42,73,132,149,203,352,357,429);put('bolt',38,72,96,133,135,164,202,342,349,364,371,431);
+put('holy',37,75,78,91,98,100,134,146,201,204,286,314,377,379,428,434,472);put('shadow',39,43,76,77,80,136,138,147,148,150,206,341,408,432,433);put('poison',79,95,137,209,345,405);
+put('water',93,407);put('rock',94,208,242,316,318,404);put('vine',40,163,282,287,288,309,360,372);put('blood',92,97,99,139,343,382);
+const TRAP={305:'fire',306:'ice',307:'poison',409:'ice',410:'fire',411:'vine',412:'fire',414:'poison',435:'rock',436:'shadow',438:'shadow'};
+const of=c=>c&&(c.t==='spell'?OWN[c.id]:c.t==='ground'?TRAP[c.id]:c.t==='unit'?HIT[weapon(c)]&&weapon(c):0)||0;
+const state={},used={},CAP=6;let chain=Promise.resolve(),last={t:-1e9},act=[];
+const nap=ms=>new Promise(r=>window.setTimeout(r,ms));
+function load(n){if(state[n])return;state[n]='wait';chain=chain.then(()=>new Promise(done=>{const s=document.createElement('script');s.src=`fx/${n}.js`;s.onload=async()=>{try{const i=new Image();i.src=FX9D[n];delete FX9D[n];if(i.decode)await i.decode();else await new Promise(r=>i.onload=r);GLX.put('f9'+n,()=>i);state[n]='ok';warm(n)}catch(e){state[n]=''}done()};s.onerror=()=>{state[n]='';done()};document.head.append(s)}).then(()=>nap(260)))}
+// at most six strips stay on the graphics chip; the one unused longest makes room
+function warm(n){if(state[n]!=='ok'||!GLX.on())return false;const on=Object.keys(used).filter(k=>used[k]&&k!==n);if(!used[n]&&on.length>=CAP){const o=on.sort((a,b)=>used[a]-used[b])[0];if(performance.now()-used[o]<4000)return false;GLX.free('f9'+o);used[o]=0}if(!GLX.sheet('f9'+n))return false;used[n]=performance.now();return true}
+function ready(n){return!!n&&!still&&HIT[n]!==undefined&&GLX.on()&&(state[n]==='ok'?warm(n):(load(n),false))}
+// plays spell n on el and gives the time in ms until it lands; from:1 starts just before the blow
+function play(el,n,o={}){if(!el||!el.isConnected||!ready(n))return 0;const{x,y,w}=cardBox(el),W=Math.min(w,92*U_)*(o.S||1)*(o.long?1.12:1),z=W*352/142/2,k9=HIT[n]*25/(CUT[n]-1),full=o.long?2400:1500,k0=o.from?Math.max(0,k9-.05):0,dur=full*(1-k0),wait_=o.wait||0,op=OPA[n]??1;
+ const at=k=>({F:[Math.min(47,47*(k0+(1-k0)*k)),1,0,op]});if(!GLX.add('flip',{x,y:y-W*12/142,w:z,hh:z,sheet:'f9'+n,N:[8,6,47,0],dur,wait:wait_,m:0,...at(0),at}))return 0;
+ const h=wait_+full*(k9-k0),now=performance.now(),f=SLOW*PACE;el._f9=now+(wait_+dur*.8)*f;last={x,y,t:now};act=act.filter(a=>a.u>now);act.push({x,y,u:el._f9});if(!o.mute)setTimeout(()=>{if(!el.isConnected)return;sfx(SND[n],0,o.vol||.9);if(n==='rock'||n==='fire'||o.long)quake(n==='rock'?.9:.5);light(x,y,HU[n],W*2.2,560,.7)},h*SLOW);play.n=(play.n||0)+1;return h}
+const at_=(x,y)=>{const n=performance.now();return act.some(a=>a.u>n&&Math.hypot(a.x-x,a.y-y)<40*U_)};
+const busy=el=>!!el&&(el._f9||0)>performance.now();
+// everything the two decks can cast is fetched while the first cards are dealt, nearest cards first
+let deal=null;setInterval(()=>{if(!G||G===deal||MODE==='menu'||!G.p||!GLX.on()||still)return;deal=G;const L=[];for(const k of['hand','deck'])for(const q of G.p)for(const c of q[k]||[]){const n=of(c);if(n&&!L.includes(n))L.push(n)}L.forEach(n=>state[n]==='ok'||load(n))},400);
+return{of,play,at:at_,ready,busy,load,state,used,OWN,TRAP,HIT,get last(){return last}}})();
+{let CUR=null;const AREA=['all','wipe','nova','blaze','plague','rift','chain','burst','shatter','blood'],MINE=['buff','armorall','veil'];
+const castCard0=castCard,hex0=hex,bolt0=bolt,impact0=impact,row0=rowWave,ring0=fireRing,coil0=coil,grace0=grace,erupt0=erupt,venom0=venomFx,play0=play;
+play=async function(...a){try{return await play0(...a)}finally{CUR=null}};
+castCard=async function(p,c,from,to,g0){CUR=null;const n=c.t==='spell'&&FX9.of(c);if(!n||!FX9.ready(n))return castCard0(p,c,from,to,g0);
+ await castCard0(p,c,from,null,g0);if(g0!==G)return;CUR={fx:n,long:c.r==='E'||c.r==='L',i:0,c};const own=$('#h'+p);if(to!==own||AREA.includes(c.sp))return;
+ const L=MINE.includes(c.sp)?units(p).map(u=>elOf(p,u)).filter(Boolean):[];let t=0;(L.length?L:[own]).forEach((el,i)=>t=Math.max(t,FX9.play(el,n,{long:CUR.long,wait:i*70,mute:i>1})));if(t)await wait(Math.min(t,900))};
+hex=async function(p,tp,t,c){const b=elOf(tp,t),g=G;if(CUR&&b){const ms=FX9.play(b,CUR.fx,{long:CUR.long});if(ms){stepUp(b,ms+500,1.06);await wait(ms);if(g!==G)return;impact(b,style(c),false);return}}return hex0(p,tp,t,c)};
+bolt=async function(a,b,h,st){if(CUR&&b){const i=CUR.i++,ms=FX9.play(b,CUR.fx,{long:CUR.long,wait:i*70,mute:i>2});if(ms)return wait(ms)}return bolt0(a,b,h,st)};
+rowWave=function(e,...a){if(CUR&&units(e).length)return;return row0(e,...a)};
+impact=function(el,st,big){if(!el)return;const n=CUR?CUR.fx:FX9.TRAP[WHYC]&&/^กับดัก/.test(WHY||'')?FX9.TRAP[WHYC]:FX9.HIT[st]!==undefined?st:0;
+ if(n&&(FX9.busy(el)||FX9.play(el,n,{from:1,S:CUR?1:.9}))){el._mk=[st,0];if(el.dataset)el.dataset.fx=n==='vine'?'poison':n;const[x,y]=mid(el);spark(x,y,{ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352}[n],8,6,3);return}return impact0(el,st,big)};
+fireRing=function(el,S){return FX9.busy(el)?undefined:ring0(el,S)};coil=function(el,...a){return FX9.busy(el)?undefined:coil0(el,...a)};grace=function(el,...a){return FX9.busy(el)?undefined:grace0(el,...a)};
+// the plain star of a blow would cover the spell that dealt it
+const strike0=strike;strike=function(x,y,...a){if(FX9.at(x,y))return;return strike0(x,y,...a)};
+// the number stands at the top of the card, a little smaller, so the spell stays in view
+const dmgNum0=dmgNum;dmgNum=function(x,y,...a){const f=FX9.at(x,y);dmgNum0(x,y,...a);if(f){const d=[...document.querySelectorAll('body>.dmg')].pop();if(d){d.style.scale='.74';d.style.translate=`0 ${-38*U_}px`}}};
+erupt=function(x,y,o){const l=FX9.last;return performance.now()-l.t<900&&Math.hypot(l.x-x,l.y-y)<50?0:erupt0(x,y,o)};
+venomFx=function(el,...a){return/^กับดัก/.test(WHY||'')&&FX9.play(el,FX9.TRAP[WHYC]||'poison',{from:1})?true:venom0(el,...a)}}
 </script></body></html>
