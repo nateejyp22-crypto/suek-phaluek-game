@@ -2436,7 +2436,7 @@ function steelBlade(T,L,h,s,pose,turn,dark){if(!GLX.sheet('fxW'))return;const H=
 const SKPIC={sword:['slash'],axe:['slash'],dagger:['cross'],claw:['claw'],spear:['spear'],hammer:['smash'],blade:['slash'],rock:['rock'],arrow:['cross'],eagle:['eagle'],...Object.fromEntries(['fire','ice','bolt','holy','shadow','water','poison','blood'].map(k=>[k,[k]]))};
 const sheetReady=n=>GLX.on()&&GLX.sheet(ART[ALIAS[n]||n]?.s||SHEETS[n]?.src||n);
 // winged hunters strike as a spectral eagle
-const WINGED=/Griffin|Gryphon|Harpy|Eagle|Hawk|Raven|Falcon|Roc\b|Pegasus|Hippogriff|Valkyr/;
+const WINGED=/$^/,WINGED_OLD=/Griffin|Gryphon|Harpy|Eagle|Hawk|Raven|Falcon|Roc\b|Pegasus|Hippogriff|Valkyr/;
 function sheetAt(n,x,y,o={}){{const z=ALIAS[n]||n;if(ART[z]){let w=o.wait||0;const el=o.hue===105&&z==='fire'?'poison':z,hue=el==='poison'||z==='ice'?undefined:o.hue??TINTED[n];if(FALLS[n]&&o.from==null&&GLX.on()){const f=o.flip?1:-1;w+=missile(el,x+f*70,y-230,x,y,44,300,{wait:w,side:1})}return artAt(z===el?z:el,x,y,{...o,hue,wait:w})}}const s=SHEETS[n];if(!s||!sheetReady(n))return 0;const sp=o.speed||1,dur=s.end/sp,S=o.S||1,flip=o.flip?-1:1,from=o.from||0,w=s.sz*S*.95,T=o.t||s.t;
  const L=T.length-1,C=s.c;
  const at=k=>{const ms=from+k*(s.end-from);let i=0;while(i<L&&ms>=T[i+1])i++;const nx=i<L?T[i+1]:s.end,len=nx-T[i]||1,q=(ms-T[i])/len,mix=i<L?Math.max(0,(q-.55)/.45):0;let j=Math.min(L,i+1);while(j<L&&T[j+1]<=T[j])j++;
@@ -2623,7 +2623,7 @@ function ignite(p,u,n){if(!u||u==='hero'||u.cur<=0||blocked(p,u))return;u.brn=Ma
 function sting(p,u,n=2,old){if(!u||u==='hero'||u.cur<=0||blocked(p,u))return;u.txn=u.tox>0?Math.max(n,u.txn||0):n;u.tox=3;const el=elOf(p,u);pop(el,old?'พิษกาลเวลา!':`ติดพิษ ${u.txn}!`,old?'#c79bff':'#a8f05a');if(old||!venomFx(el)){flare(el,'magic',old?275:105,130);rise(el,old?275:105,.8)}else sfx('poison',.12,.9);sync(u)}
 // a body outside of time: when nearly spent, steel and claws pass straight through it
 const bodily=u=>!MAGIC.includes(weapon(u)),timeless=u=>u!=='hero'&&has(u,'U')&&u.cur>0&&u.cur<4;
-function phase(p,u){const el=elOf(p,u);pop(el,'กาลเวลาหยุดนิ่ง!','#ffe08a');ring(el,45);if(!ward_(el,'seraph',.9)&&!ward_(el,'wings',.9))flare(el,'circle',268,190)}
+function phase(p,u){const el=elOf(p,u);pop(el,'กาลเวลาหยุดนิ่ง!','#ffe08a');ring(el,45);if(!ward_(el,'wings',.9))flare(el,'circle',268,190)}
 // ---------- the four legends: skills ----------
 // Abrenax: storm · Raven God: lantern · Lord of Shadow: seizes a wounded foe · Monkey God: splits himself
 async function arise(p,u){const g=G,e=foe(p);
@@ -2925,7 +2925,7 @@ function grace(el,S=1,art_='heal'){if(!el)return;const now=performance.now();if(
 const herald=(p,t)=>{const el=$('#h'+p);pop(el,t,'#ffe29a')};
 function powerTurn(p){const q=G.p[p],w=q.hero.pw;q.flag=0;q.tn=(q.tn||0)+1;if(w===3){const u=weakest(p);if(u)mendU(p,u,2)}if(w===4&&q.tn%3===0){herald(p,'ห้วงเวลาซ้อน +1 ใบ');draw(p);flare($('#h'+p),'magic',268,200)}}
 async function lordUlt(p,k,foes,mine,h){const g=G,e=foe(p),top=(l,n)=>[...l].sort((a,b)=>power(e,b)-power(e,a)).slice(0,n);
- if(k==='griffin')for(let i=0;i<2&&room(p);i++){summon(p,{...BY[397],n:'กริฟฟินศึก',a:3,hp:4,c:3,kw:'',reach:1,clone:1},undefined,true);{const f=units(p).at(-1),el=f&&elOf(p,f);if(el)sheetAt('eagle',...mid(el),{S:.95,flip:i%2})}await wait(420);if(g!==G)return}
+ if(k==='griffin')for(let i=0;i<2&&room(p);i++){summon(p,{...BY[397],n:'กริฟฟินศึก',a:3,hp:4,c:3,kw:'',reach:1,clone:1},undefined,true);{const f=units(p).at(-1),el=f&&elOf(p,f);if(el){light(...mid(el),46,190,520,.8);spark(...mid(el),46,16,7,3)}}await wait(420);if(g!==G)return}
  if(k==='execute'){const u=top(foes,1)[0];if(u){await zap(p,u,0,'shadow');if(g!==G)return;sheetAt('umbra',...mid(elOf(e,u)),{S:1.35});impact(elOf(e,u),'blade',true);u.cur=0;u.kw=(u.kw||'').replace(/[Zb]/g,'');pop(elOf(e,u),'ประหาร!','#ff6474')}if(g!==G)return;damage(e,'hero',2)}
  if(k==='tide'){await Promise.all(foes.map(u=>bolt($('#h'+p),elOf(e,u),205,'water')));if(g!==G)return;quake();foes.forEach(u=>{impact(elOf(e,u),'water',true);u.a=Math.max(0,u.a-1);damage(e,u,3)})}
  if(k==='rewind'){const q=G.p[p];heal(p,4);draw(p);draw(p);q.mana=Math.min(12,q.mana+1);flare($('#h'+p),'circle',268,260)}
@@ -3848,15 +3848,15 @@ window.EYEFIRE={burst,draw,lay};
 </script><script>// v89: the ten hand-made spells (ice, fire, lightning, light, shadow, poison, water, earth, nature, blood).
 // each one is a filmstrip with real transparency, kept in its own file and fetched only when a deck in play uses it
 const FX9=(()=>{
-const HIT={ice:.62,fire:.44,bolt:.98,holy:.62,shadow:1.42,poison:.4,water:.5,rock:.5,vine:.6,blood:1.0},CUT={ice:66,fire:60,bolt:57,holy:69,shadow:67,poison:71,water:67,rock:69,vine:75,blood:69};
+const HIT={ice:.62,fire:.44,bolt:.98,holy:.62,shadow:1.42,poison:.4,water:.5,rock:.5,blood:1.0},CUT={ice:66,fire:60,bolt:57,holy:69,shadow:67,poison:71,water:67,rock:69,vine:75,blood:69};
 const OPA={fire:.72,bolt:.62,holy:.6,shadow:.94,poison:.95,vine:.98};      // how much of what lies beneath is covered; light covers less
 const HU={ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352},SND={ice:'ice',fire:'fire',bolt:'bolt',holy:'holy',shadow:'shadow',poison:'poison',water:'water',rock:'hammer',vine:'coil',blood:'claw'};
 // what a card casts, where its name alone does not say so
 const OWN={};const put=(n,...l)=>l.forEach(i=>OWN[i]=n);
 put('fire',36,41,71,74,131,140,344,354,378,406,427,430);put('ice',42,73,132,149,203,352,357,429);put('bolt',38,72,96,133,135,164,202,342,349,364,371,431);
 put('holy',37,75,78,91,98,100,134,146,201,204,286,314,377,379,428,434,472);put('shadow',39,43,76,77,80,136,138,147,148,150,206,341,408,432,433);put('poison',79,95,137,209,345,405);
-put('water',93,407);put('rock',94,208,242,316,318,404);put('vine',40,163,282,287,288,309,360,372);put('blood',92,97,99,139,343,382);
-const TRAP={305:'fire',306:'ice',307:'poison',409:'ice',410:'fire',411:'vine',412:'fire',414:'poison',435:'rock',436:'shadow',438:'shadow'};
+put('water',93,407);put('rock',94,208,242,316,318,404);put('holy',40,163,282,287,288,309,360,372);put('blood',92,97,99,139,343,382);
+const TRAP={305:'fire',306:'ice',307:'poison',409:'ice',410:'fire',411:'shadow',412:'fire',414:'poison',435:'rock',436:'shadow',438:'shadow'};
 const of=c=>c&&(c.t==='spell'?OWN[c.id]:c.t==='ground'?TRAP[c.id]:c.t==='unit'?HIT[weapon(c)]&&weapon(c):0)||0;
 const state={},used={},CAP=6;let chain=Promise.resolve(),last={t:-1e9},act=[];
 const nap=ms=>new Promise(r=>window.setTimeout(r,ms));
@@ -3891,4 +3891,12 @@ const strike0=strike;strike=function(x,y,...a){if(FX9.at(x,y))return;return stri
 const dmgNum0=dmgNum;dmgNum=function(x,y,...a){const f=FX9.at(x,y);dmgNum0(x,y,...a);if(f){const d=[...document.querySelectorAll('body>.dmg')].pop();if(d){d.style.scale='.74';d.style.translate=`0 ${-38*U_}px`}}};
 erupt=function(x,y,o){const l=FX9.last;return performance.now()-l.t<900&&Math.hypot(l.x-x,l.y-y)<50?0:erupt0(x,y,o)};
 venomFx=function(el,...a){return/^กับดัก/.test(WHY||'')&&FX9.play(el,FX9.TRAP[WHYC]||'poison',{from:1})?true:venom0(el,...a)}}
+</script><style id="v90">
+#app#app#app#app#app .hero .port>img.art,#app#app#app#app#app .hero .port>.lv{top:0!important;height:100%!important}
+#app#app#app#app#app .hero .port>img.art{object-position:50% 4%!important}
+#app#app#app#app#app .hero .port>canvas.lv{object-fit:cover!important;object-position:50% 0%!important;filter:brightness(1.08) saturate(1.06)!important}
+</style><script>// v90: no thorns, no creeping vines, no bird among the skills any more. What strikes back is a hard flash of steel until its new picture is chosen
+{const knock=(el,h)=>{if(!el||still)return false;const{x,y,w}=cardBox(el);sfx('counter',0,.9);quake(.7);light(x,y,h,200,480,.9);spark(x,y,h,24,9,4);GLX.add('shock',{x,y,w:w*.95,hh:w*.95,h,dur:460,m:0});el.animate?.([{transform:'none'},{transform:'translateY(-9px) scale(1.05)',offset:.25},{transform:'translateY(2px) scale(.97)',offset:.6},{transform:'none'}],{duration:460});return true};
+impale=(el,kind)=>{if(el&&el.dataset)el.dataset.fx=kind?'shadow':'fire';return knock(el,kind?275:42)};
+brambleFx=el=>{if(!el||still)return false;const{x,y}=cardBox(el);light(x,y,42,170,480,.7);spark(x,y,42,14,7,3);return true}}
 </script></body></html>
