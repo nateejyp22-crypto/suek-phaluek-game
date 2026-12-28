@@ -3042,7 +3042,7 @@ function render(){LEAN=true;reader();
  old.forEach(l=>l.forEach(d=>d.remove()));LEAN=false;vals()}
 // ---------- painted guards and thorns ----------
 // spire: crystal walls rise · guard: a shield closes · wings: the great winged shield · thorn / briar: spears burst from the ground
-const ward_=(el,n,S=1)=>{if(!el||!sheetReady(n))return 0;const t=performance.now();if(el._gd>t)return 1;el._gd=t+350;const[x,y]=mid(el),k=S*(GLX.count>7?.8:1);const r=sheetAt(n,x,y,{S:k});if(r&&(n==='guard'||n==='aegis')){const h=n==='aegis'?44:200;light(x,y,h,210,620,.9);GLX.add('shock',{x,y,w:92*k,hh:92*k,h,dur:420,m:0,wait:110});artAt('shield',x,y,{S:k*1.18,speed:1.7,wait:130,echo:1});setTimeout(()=>spark(x,y,h,22,9,3),150*SLOW)}return r};
+let ward_=(el,n,S=1)=>{if(!el||!sheetReady(n))return 0;const t=performance.now();if(el._gd>t)return 1;el._gd=t+350;const[x,y]=mid(el),k=S*(GLX.count>7?.8:1);const r=sheetAt(n,x,y,{S:k});if(r&&(n==='guard'||n==='aegis')){const h=n==='aegis'?44:200;light(x,y,h,210,620,.9);GLX.add('shock',{x,y,w:92*k,hh:92*k,h,dur:420,m:0,wait:110});artAt('shield',x,y,{S:k*1.18,speed:1.7,wait:130,echo:1});setTimeout(()=>spark(x,y,h,22,9,3),150*SLOW)}return r};
 // ---------- input ----------
 function dragging(c){const z=$('#dz');z.classList.remove('over');document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','over'));$('#app').classList.toggle('drag',!!c);if(!c)return;const q=G.p[0],ok=canBurn(0,c),up=c.burn==='mana'?2:1;z.classList.toggle('no',!ok);
  z.innerHTML=ok?`<b>🔥</b><span>ลากมาเผา<br>💎 +${up}${c.burn&&c.burn!=='mana'?' '+BICON[c.burn]:''}</span>`:`<b>🚫</b><span>ตานี้<br>เผาแล้ว</span>`;
@@ -3848,9 +3848,10 @@ window.EYEFIRE={burst,draw,lay};
 </script><script>// v89: the ten hand-made spells (ice, fire, lightning, light, shadow, poison, water, earth, nature, blood).
 // each one is a filmstrip with real transparency, kept in its own file and fetched only when a deck in play uses it
 const FX9=(()=>{
-const HIT={ice:.62,fire:.44,bolt:.98,holy:.62,shadow:1.42,poison:.4,water:.5,rock:.5,blood:1.0},CUT={ice:66,fire:60,bolt:57,holy:69,shadow:67,poison:71,water:67,rock:69,vine:75,blood:69};
-const OPA={fire:.72,bolt:.62,holy:.6,shadow:.94,poison:.95,vine:.98};      // how much of what lies beneath is covered; light covers less
-const HU={ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352},SND={ice:'ice',fire:'fire',bolt:'bolt',holy:'holy',shadow:'shadow',poison:'poison',water:'water',rock:'hammer',vine:'coil',blood:'claw'};
+const HIT={pierce:.36,heal:.6,buff:.55,armor:.34,mirror:.5,silence:.46,haste:.4,equip:.86,reaper:1.36,slash:.3,time:1,burn:.4,ice:.62,fire:.44,bolt:.98,holy:.62,shadow:1.42,poison:.4,water:.5,rock:.5,blood:1.0},CUT={pierce:44,heal:72,buff:52,armor:51,mirror:55,silence:56,haste:43,equip:55,reaper:65,slash:54,time:61,burn:51,ice:66,fire:60,bolt:57,holy:69,shadow:67,poison:71,water:67,rock:69,vine:75,blood:69};
+const TIME={pierce:1150,heal:2200,buff:1650,armor:1600,mirror:1500,silence:1800,haste:1200,equip:1500,reaper:1700,slash:1350,time:1900,burn:1700},SK=n=>TIME[n]?9.6:16,LIM=132;
+const OPA={pierce:.7,buff:.7,equip:.7,haste:.75,mirror:.85,burn:.8,time:.9,heal:.95,fire:.72,bolt:.62,holy:.6,shadow:.94,poison:.95,vine:.98};      // how much of what lies beneath is covered; light covers less
+const HU={pierce:28,heal:110,buff:38,armor:212,mirror:268,silence:356,haste:190,equip:42,reaper:155,slash:354,time:44,burn:20,ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352},SND={pierce:'spear',heal:'heal',buff:'charge',armor:'armor',mirror:'mirror',silence:'lock',haste:'haste',equip:'equip',reaper:'poison',slash:'claw',time:'time',burn:'burn',ice:'ice',fire:'fire',bolt:'bolt',holy:'holy',shadow:'shadow',poison:'poison',water:'water',rock:'hammer',vine:'coil',blood:'claw'};
 // what a card casts, where its name alone does not say so
 const OWN={};const put=(n,...l)=>l.forEach(i=>OWN[i]=n);
 put('fire',36,41,71,74,131,140,344,354,378,406,427,430);put('ice',42,73,132,149,203,352,357,429);put('bolt',38,72,96,133,135,164,202,342,349,364,371,431);
@@ -3860,30 +3861,30 @@ const TRAP={305:'fire',306:'ice',307:'poison',409:'ice',410:'fire',411:'shadow',
 const of=c=>c&&(c.t==='spell'?OWN[c.id]:c.t==='ground'?TRAP[c.id]:c.t==='unit'?HIT[weapon(c)]&&weapon(c):0)||0;
 const state={},used={},CAP=6;let chain=Promise.resolve(),last={t:-1e9},act=[];
 const nap=ms=>new Promise(r=>window.setTimeout(r,ms));
-function load(n){if(state[n])return;state[n]='wait';chain=chain.then(()=>new Promise(done=>{const s=document.createElement('script');s.src=`fx/${n}.js`;s.onload=async()=>{try{const i=new Image();i.src=FX9D[n];delete FX9D[n];if(i.decode)await i.decode();else await new Promise(r=>i.onload=r);GLX.put('f9'+n,()=>i);state[n]='ok';warm(n)}catch(e){state[n]=''}done()};s.onerror=()=>{state[n]='';done()};document.head.append(s)}).then(()=>nap(260)))}
+function load(n){if(state[n])return;state[n]='wait';chain=chain.then(()=>new Promise(done=>{const s=document.createElement('script');s.src=`fx/${n}.js`;s.onload=async()=>{try{const i=new Image();i.src=FX9D[n];delete FX9D[n];if(i.decode)await i.decode();else await new Promise(r=>i.onload=r);GLX.put('f9'+n,()=>i);state[n]='ok';warm(n,1)}catch(e){state[n]=''}done()};s.onerror=()=>{state[n]='';done()};document.head.append(s)}).then(()=>nap(260)))}
 // at most six strips stay on the graphics chip; the one unused longest makes room
-function warm(n){if(state[n]!=='ok'||!GLX.on())return false;const on=Object.keys(used).filter(k=>used[k]&&k!==n);if(!used[n]&&on.length>=CAP){const o=on.sort((a,b)=>used[a]-used[b])[0];if(performance.now()-used[o]<4000)return false;GLX.free('f9'+o);used[o]=0}if(!GLX.sheet('f9'+n))return false;used[n]=performance.now();return true}
+function warm(n,soft){if(state[n]!=='ok'||!GLX.on())return false;const on=Object.keys(used).filter(k=>used[k]&&k!==n);if(!used[n]){let z=on.reduce((s,k)=>s+SK(k),SK(n));if(soft&&z>LIM)return false;on.sort((a,b)=>used[a]-used[b]);while(z>LIM&&on.length){const o=on.shift();if(performance.now()-used[o]<3000)return false;GLX.free('f9'+o);used[o]=0;z-=SK(o)}}if(!GLX.sheet('f9'+n))return false;used[n]=performance.now();return true}
 function ready(n){return!!n&&!still&&HIT[n]!==undefined&&GLX.on()&&(state[n]==='ok'?warm(n):(load(n),false))}
 // plays spell n on el and gives the time in ms until it lands; from:1 starts just before the blow
-function play(el,n,o={}){if(!el||!el.isConnected||!ready(n))return 0;const{x,y,w}=cardBox(el),W=Math.min(w,92*U_)*(o.S||1)*(o.long?1.12:1),z=W*352/142/2,k9=HIT[n]*25/(CUT[n]-1),full=o.long?2400:1500,k0=o.from?Math.max(0,k9-.05):0,dur=full*(1-k0),wait_=o.wait||0,op=OPA[n]??1;
- const at=k=>({F:[Math.min(47,47*(k0+(1-k0)*k)),1,0,op]});if(!GLX.add('flip',{x,y:y-W*12/142,w:z,hh:z,sheet:'f9'+n,N:[8,6,47,0],dur,wait:wait_,m:0,...at(0),at}))return 0;
- const h=wait_+full*(k9-k0),now=performance.now(),f=SLOW*PACE;el._f9=now+(wait_+dur*.8)*f;last={x,y,t:now};act=act.filter(a=>a.u>now);act.push({x,y,u:el._f9});if(!o.mute)setTimeout(()=>{if(!el.isConnected)return;sfx(SND[n],0,o.vol||.9);if(n==='rock'||n==='fire'||o.long)quake(n==='rock'?.9:.5);light(x,y,HU[n],W*2.2,560,.7)},h*SLOW);play.n=(play.n||0)+1;return h}
+function play(el,n,o={}){if(!el||!el.isConnected||!ready(n))return 0;const{x,y,w}=cardBox(el),W=Math.min(w,92*U_)*(o.S||1)*(o.long?1.12:1),z=W*352/142/2,k9=HIT[n]*25/(CUT[n]-1),full=o.dur||(TIME[n]?TIME[n]*(o.long?1.2:1):o.long?2400:1500),k0=o.from?Math.max(0,k9-.05):0,dur=full*(1-k0),wait_=o.wait||0,op=OPA[n]??1;
+ const at=k=>({F:[Math.min(47,47*(k0+(1-k0)*k)),1,0,op]});if(!GLX.add('flip',{x,y:y-W*12/142,w:z,hh:z,sheet:'f9'+n,N:[8,6,47,0],dur,wait:wait_,m:0,a:o.a||0,...at(0),at}))return 0;
+ const h=wait_+full*(k9-k0),now=performance.now(),f=SLOW*PACE;el._f9=now+(wait_+dur*.8)*f;last={x,y,t:now};act=act.filter(a=>a.u>now);act.push({x,y,u:el._f9});if(!o.mute)setTimeout(()=>{if(!el.isConnected)return;sfx(SND[n],0,o.vol||.9);if(n==='rock'||n==='fire'||o.long&&n!=='heal')quake(n==='rock'?.9:.5);light(x,y,HU[n],W*2.2,560,TIME[n]?.45:.7)},h*SLOW);play.n=(play.n||0)+1;return h}
 const at_=(x,y)=>{const n=performance.now();return act.some(a=>a.u>n&&Math.hypot(a.x-x,a.y-y)<40*U_)};
 const busy=el=>!!el&&(el._f9||0)>performance.now();
 // everything the two decks can cast is fetched while the first cards are dealt, nearest cards first
-let deal=null;setInterval(()=>{if(!G||G===deal||MODE==='menu'||!G.p||!GLX.on()||still)return;deal=G;const L=[];for(const k of['hand','deck'])for(const q of G.p)for(const c of q[k]||[]){const n=of(c);if(n&&!L.includes(n))L.push(n)}L.forEach(n=>state[n]==='ok'||load(n))},400);
-return{of,play,at:at_,ready,busy,load,state,used,OWN,TRAP,HIT,get last(){return last}}})();
+let deal=null;setInterval(()=>{if(!G||G===deal||MODE==='menu'||!G.p||!GLX.on()||still)return;deal=G;const L=[];for(const k of['hand','deck'])for(const q of G.p)for(const c of q[k]||[]){const n=of(c);if(n&&!L.includes(n))L.push(n)}L.forEach(n=>state[n]==='ok'||load(n));Object.keys(TIME).forEach(n=>state[n]==='ok'||load(n))},400);
+return{HU,TIME,put,of,play,at:at_,ready,busy,load,state,used,OWN,TRAP,HIT,get last(){return last}}})();
 {let CUR=null;const AREA=['all','wipe','nova','blaze','plague','rift','chain','burst','shatter','blood'],MINE=['buff','armorall','veil'];
 const castCard0=castCard,hex0=hex,bolt0=bolt,impact0=impact,row0=rowWave,ring0=fireRing,coil0=coil,grace0=grace,erupt0=erupt,venom0=venomFx,play0=play;
 play=async function(...a){try{return await play0(...a)}finally{CUR=null}};
 castCard=async function(p,c,from,to,g0){CUR=null;const n=c.t==='spell'&&FX9.of(c);if(!n||!FX9.ready(n))return castCard0(p,c,from,to,g0);
- await castCard0(p,c,from,null,g0);if(g0!==G)return;CUR={fx:n,long:c.r==='E'||c.r==='L',i:0,c};const own=$('#h'+p);if(to!==own||AREA.includes(c.sp))return;
+ await castCard0(p,c,from,null,g0);if(g0!==G)return;CUR={fx:n,long:c.r==='E'||c.r==='L',i:0,c};const own=$('#h'+p);if(n==='time')return;if(to!==own||AREA.includes(c.sp))return;
  const L=MINE.includes(c.sp)?units(p).map(u=>elOf(p,u)).filter(Boolean):[];let t=0;(L.length?L:[own]).forEach((el,i)=>t=Math.max(t,FX9.play(el,n,{long:CUR.long,wait:i*70,mute:i>1})));if(t)await wait(Math.min(t,900))};
 hex=async function(p,tp,t,c){const b=elOf(tp,t),g=G;if(CUR&&b){const ms=FX9.play(b,CUR.fx,{long:CUR.long});if(ms){stepUp(b,ms+500,1.06);await wait(ms);if(g!==G)return;impact(b,style(c),false);return}}return hex0(p,tp,t,c)};
 bolt=async function(a,b,h,st){if(CUR&&b){const i=CUR.i++,ms=FX9.play(b,CUR.fx,{long:CUR.long,wait:i*70,mute:i>2});if(ms)return wait(ms)}return bolt0(a,b,h,st)};
 rowWave=function(e,...a){if(CUR&&units(e).length)return;return row0(e,...a)};
 impact=function(el,st,big){if(!el)return;const n=CUR?CUR.fx:FX9.TRAP[WHYC]&&/^กับดัก/.test(WHY||'')?FX9.TRAP[WHYC]:FX9.HIT[st]!==undefined?st:0;
- if(n&&(FX9.busy(el)||FX9.play(el,n,{from:1,S:CUR?1:.9}))){el._mk=[st,0];if(el.dataset)el.dataset.fx=n==='vine'?'poison':n;const[x,y]=mid(el);spark(x,y,{ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352}[n],8,6,3);return}return impact0(el,st,big)};
+ if(n&&(FX9.busy(el)||FX9.play(el,n,{from:1,S:CUR?1:.9}))){el._mk=[st,0];if(el.dataset)el.dataset.fx=n==='vine'?'poison':({slash:'blood',reaper:'shadow'})[n]||(FX9.TIME[n]?'fire':n);const[x,y]=mid(el);spark(x,y,{ice:200,fire:20,bolt:220,holy:46,shadow:276,poison:105,water:205,rock:30,vine:110,blood:352}[n]??FX9.HU[n],8,6,3);return}return impact0(el,st,big)};
 fireRing=function(el,S){return FX9.busy(el)?undefined:ring0(el,S)};coil=function(el,...a){return FX9.busy(el)?undefined:coil0(el,...a)};grace=function(el,...a){return FX9.busy(el)?undefined:grace0(el,...a)};
 // the plain star of a blow would cover the spell that dealt it
 const strike0=strike;strike=function(x,y,...a){if(FX9.at(x,y))return;return strike0(x,y,...a)};
@@ -3929,4 +3930,40 @@ const u0=unitEl;unitEl=function(s,u,p){const r=u0.apply(this,arguments),d=s._d;i
 let last=0;const FT=1000/15;(function tick(ms){requestAnimationFrame(tick);if(!LIVE.size||ms-last<FT||document.hidden)return;last=ms;busy_=0;const f=ms/FT|0;
  for(const d of LIVE){if(!d.isConnected){LIVE.delete(d);continue}const t=tint(d._eL);if(!t)continue;const i=still?3:(f+d._ph)%N;if(d._ei===i&&d._et===t)continue;d._ei=i;d._et=t;const x=d._ex;x.clearRect(0,0,C,C);x.drawImage(t,i%5*C,(i/5|0)*C,C,C,0,0,C,C)}})(0);
 window.EDGE={LIVE,TINT,tint,load}})();
+</script><style id="v92"></style><script>// v92: every skill effect is one of the drawn ones; the old glow, seals, hexagon shields and cartoon skull are only a fallback
+(()=>{const F=FX9,pl=(el,n,o)=>el&&(F.busy(el)?1:F.play(el,n,o));
+// which drawing a card from the hand uses, where its kind says it better than its element
+F.put('heal',40,75,134,163,201,282,286,287,288,309,360,379,428,434);F.put('buff',91,146,243,245,246,283,372,472);F.put('armor',100,141,204,247,248,249,289,290,316,318,403);
+F.put('mirror',314);F.put('silence',147,150);F.put('time',38);F.put('reaper',39);F.put('slash',142,144,145,207,250);F.put('shadow',210,244);
+// healing
+const grace0=grace;grace=function(el,S=1,...a){return pl(el,'heal',{S:S>1?1.05:1,mute:true})?undefined:grace0(el,S,...a)};
+// growing stronger
+let nBuff=0,tBuff=0,hot='';const coil0=coil;coil=function(el,...a){const t=performance.now();if(t-tBuff>90)nBuff=0;tBuff=t;if(pl(el,'buff',{mute:nBuff++>1}))return;return coil0(el,...a)};
+const rise0=rise;rise=function(el,...a){if(hot==='burn'&&pl(el,'burn'))return;if(F.busy(el))return;return rise0(el,...a)};
+const ignite0=ignite;ignite=function(...a){hot='burn';try{return ignite0(...a)}finally{hot=''}};
+const hoops0=hoops;hoops=function(el,...a){return pl(el,'burn')?undefined:hoops0(el,...a)};
+// armour, reflected blows, a body outside of time (each caller brings its own sound)
+const ward0=ward_;ward_=(el,n,S=1)=>{const k=hot==='time'?'time':n==='spire'?'mirror':'armor';return pl(el,k,{mute:hot!=='time',S:n==='guard'&&S<.8?.86:1,dur:n==='guard'&&S<.8?1100:0})?1:ward0(el,n,S)};
+const phase0=phase;phase=function(...a){hot='time';try{return phase0(...a)}finally{hot=''}};
+// seals: silence, weakness, haste, frost, venom, time
+const SEAL={silenced:'silence',boots:'haste',hat:'shadow',screaming:'shadow',hourglass:'ice','poison-bottle':'poison','mirror-mirror':'mirror'};
+const sigil0=sigil;sigil=function(el,ic,...a){if(!el)return;if(el.id==='app'){const b=$('.mid')||el;if(F.play(b,'time',{S:2.1,long:1}))return}else if(SEAL[ic]&&pl(el,SEAL[ic],{S:.95}))return;return sigil0(el,ic,...a)};
+// a weapon or relic fused into a card
+const converge0=converge;converge=function(el,h){const ms=el&&F.play(el,'equip',{mute:true});if(!ms)return converge0(el,h);setTimeout(()=>{if(!el.isConnected)return;quake(.4);el.animate?.([{scale:1},{scale:.92,offset:.18},{scale:1.06,offset:.5},{scale:1}],{duration:330})},ms*SLOW);return ms};
+// poison and curses: the soul is drawn out of the darkening card
+const skull0=skullOut;skullOut=function(el){if(!el||still||!el.animate)return;el._f9=0;const ms=F.play(el,'reaper',{S:1.05});if(!ms)return skull0(el);
+ const r=el.getBoundingClientRect(),T=F.TIME.reaper*SLOW*PACE,c=el.cloneNode(true);c.removeAttribute('id');c.classList.add('gfly_');c.querySelectorAll('.aura,.fx,.rim,.stat,.reach').forEach(e=>e.remove());c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.append(c);
+ c.animate([{filter:'none',opacity:1},{filter:'grayscale(.7) brightness(.55)',opacity:1,offset:.4},{filter:'grayscale(1) brightness(.35)',opacity:.9,offset:.62},{filter:'grayscale(1) brightness(.2)',opacity:0,transform:'scale(.92)'}],{duration:T,fill:'forwards'});window.setTimeout(()=>c.remove(),T+60)};
+// claws: red gouges torn into the card
+const cut=(el,o)=>{if(!F.play(el,'slash',o))return 0;el._mk=['claw',0];if(el.dataset)el.dataset.fx='blood';return 1};
+const impact0=impact;impact=function(el,st,big){if(el&&(st==='blade'||st==='claw')&&!F.busy(el)&&cut(el,{from:1,S:big?1.05:.92})){spark(...mid(el),354,8,6,3);return}return impact0(el,st,big)};
+const paint0=paint;paint=function(el,k,o={}){if(k==='claw'&&el&&!F.busy(el)){const w=o.lead?Math.max(0,o.lead-150):0,ms=F.play(el,'slash',{wait:w,mute:true});if(ms)return ms}return paint0(el,k,o)};
+// a piercing blow goes through the card and on to the hero behind it
+const gush0=gush;gush=function(a,b,o={}){if(o.u&&a&&b){const[x,y]=mid(a),[X,Y]=mid(b),g=Math.atan2(Y-y,X-x);a._f9=0;const ms=F.play(a,'pierce',{S:1.35,a:g-Math.PI});if(ms){soonHit(b,ms);return ms+170}}return gush0(a,b,o)};
+const soonHit=(b,ms)=>setTimeout(()=>{if(b.isConnected){light(...mid(b),28,190,420,.7);spark(...mid(b),30,14,8,3)}},(ms+90)*SLOW);
+// a counter is the card's own attack, thrown back at the one who struck it
+riposte=async function(p,t,p2,u,kind){const g=G,el=elOf(p,t),a=elOf(p2,u),r=kind==='mirror';if(!el||!a)return;
+ say(`${t.n} สวนกลับด้วย${WNAME[weapon(t)]}!`);const down=[rise_(el)];stepUp(el,900,1.1);pop(el,'สวนกลับ!',r?'#e6b8ff':'#ffd98a');{const w=document.body.lastElementChild,q=el.getBoundingClientRect();if(w&&w.className==='pop')w.style.top=Math.max(4,q.top-6)+'px'}
+ sfx('counter',0,.8);await wait(260);if(g===G){lunge_(el,a);await blow(el,a,t,false,false,0)}down.forEach(f=>f&&f());if(g!==G)return;await wait(90)};
+})();
 </script></body></html>
