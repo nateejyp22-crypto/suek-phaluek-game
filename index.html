@@ -3682,31 +3682,11 @@ window.HEROCINE=(hero,name,desc,h,p)=>{
 .under{position:absolute;border-radius:9px;background:#120d1f center/cover no-repeat;border:2px solid hsl(var(--h),100%,72%);box-shadow:-2px 0 5px #000c,0 0 7px hsl(var(--h),100%,55%);cursor:pointer}
 #app .hero.drop_,#app .hero.want_{filter:brightness(1.25) drop-shadow(0 0 9px #ffe27a)}
 #app .hero.drop_{filter:brightness(1.55) drop-shadow(0 0 16px #fff3b0)}
-/* our hero's name: an obsidian plate with a gold edge at the foot of the card; the life gem moves up to the corner */
-#app:not(#_) #h0 .info>b:not(#_):not(#_):not(#_):not(#_){position:absolute!important;left:50%!important;translate:-50% 0!important;top:auto!important;bottom:2.5%!important;width:calc(100% - 4px)!important;height:auto!important;padding:calc(var(--u)*3.4) calc(var(--u)*11) calc(var(--u)*2.6)!important;font:900 calc(var(--u)*12)/1.3 Georgia,'Noto Serif Thai',serif!important;letter-spacing:.04em;color:#ffe7a1!important;text-shadow:0 1px 0 #5a3b00,0 0 6px #ffb52e,0 2px 3px #000!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:var(--plate) center/100% 100% no-repeat!important;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 6px #8d4dffcc);animation:plate0_ 3.2s ease-in-out infinite alternate!important}
-@keyframes plate0_{from{filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 4px #8d4dff99)}to{filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 11px #b57bff)}}
-#app .hw #h0 .info>b::before,#app .hw #h0 .info>b::after{content:"✦"!important;position:absolute;top:50%;translate:0 -50%;width:auto!important;height:auto!important;margin:0!important;rotate:none!important;background:none!important;box-shadow:none!important;font-size:calc(var(--u)*7);color:#ffd86b;text-shadow:0 0 6px #ffb52e}
-#app .hw #h0 .info>b::before{left:calc(var(--u)*3.5)!important}
-#app .hw #h0 .info>b::after{right:calc(var(--u)*3.5)!important;left:auto!important}
-#app#app#app#app #h0 .gemhp{top:10%!important;bottom:auto!important;right:11%!important;z-index:9!important}
-.ufly{position:fixed;z-index:80;pointer-events:none;border-radius:10px;background:center/cover no-repeat;border:2px solid hsl(var(--h),100%,75%);box-shadow:0 0 26px 4px hsl(var(--h),100%,60%)}
-#hsee{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:#04030ae8;color:#f4efe2;animation:peek_ .18s ease-out}
-#hsee .hrow{position:static!important;display:flex;gap:14px;align-items:center;justify-content:center;max-width:96%}
-#hsee .hcard{position:static!important;flex:none}
-#hsee .hcard .card{position:relative!important;width:150px!important;height:214px!important;margin:0!important;transform:none!important;box-shadow:0 0 22px #ffd56a99;border-radius:10px}
-#hsee .hinfo{width:min(300px,36vw);max-height:min(300px,76vh);overflow-y:auto;text-align:left;font-size:12px;line-height:1.5;background:#14101fee;border:1px solid #ffd56a88;border-radius:10px;padding:8px 10px;-webkit-overflow-scrolling:touch}
-#hsee .hinfo .sheet{width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;text-align:left}
-#hsee .hinfo h3{margin:2px 0 4px;font-size:16px}
-#hsee .hnow{color:#ffe9b0;font-size:12px}
-#hsee .hunder{position:static!important;width:min(230px,28vw);max-height:min(300px,76vh);overflow-y:auto;flex:none;text-align:left;border:1px solid #b57bff88;border-radius:10px;padding:8px;background:#14101fee;-webkit-overflow-scrolling:touch}
-#hsee .hunder>i{display:block;font-style:normal;font-size:11px;color:#cdb4ff;text-align:center}
-#hsee .hunder>p{margin:6px 0;font-size:12px;text-align:center;opacity:.7}
-#hsee .hfc{--h:270;position:static!important;display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:5px;border:1px solid hsl(var(--h),100%,66%);border-radius:8px}
-#hsee .hfc s{display:block;width:42px;height:60px;flex:none;border-radius:5px;background:center/cover no-repeat;border:1px solid hsl(var(--h),100%,72%)}
-#hsee .hfc>div{position:static!important;min-width:0}
-#hsee .hfc em{display:block;font-style:normal;font-size:10px;color:hsl(var(--h),100%,78%)}
-#hsee h4{margin:0;font-size:12px}#hsee .hfc p{margin:0;font-size:11px;line-height:1.4}
-#hsee .hbtn{position:static!important;display:flex;gap:10px}
+/* our hero: no name plate and no heart, only the life as a number at the lower right */
+#app:not(#_) #h0 .info>b:not(#_):not(#_):not(#_):not(#_){display:none!important}
+#app:not(#_) #h0 .gemhp:not(#_):not(#_):not(#_){top:auto!important;left:auto!important;right:7%!important;bottom:4%!important;width:auto!important;height:auto!important;z-index:9!important;filter:none!important;animation:none!important}
+#app:not(#_) #h0 .gemhp:not(#_):not(#_):not(#_)>svg{display:none!important}
+#app:not(#_) #h0 .gemhp:not(#_):not(#_):not(#_)>b{position:static!important;display:block;inset:auto!important;translate:none!important;transform:none!important;margin:0!important;padding:0!important;font:900 calc(var(--u)*22)/1 Georgia,serif!important;font-variant-numeric:lining-nums;color:#fff4d0!important;-webkit-text-stroke:calc(var(--u)*2.4) #4a0610;paint-order:stroke fill;text-shadow:0 0 8px #ff3b4e,0 0 16px #ff1f3a,0 3px 4px #000!important}
 #app{--plate:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20200%2046%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff2b8%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23d49a2a%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%236e4608%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27d%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%233a2170%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23140a2c%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2305030d%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M2%2025%2016%208h64l8-3%2012-4%2012%204%208%203h64l14%2017-14%2017H16Z%27%20fill%3D%27url%28%23d%29%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%273.2%27/%3E%3Cpath%20d%3D%27M9%2025%2019%2013h162l10%2012-10%2012H19Z%27%20fill%3D%27none%27%20stroke%3D%27%23e7b94e%27%20stroke-width%3D%271%27%20opacity%3D%27.65%27/%3E%3Cpath%20d%3D%27M100%201l7%207-7%207-7-7Z%27%20fill%3D%27%23b57bff%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%272%27/%3E%3C/svg%3E")}</style><script>// v81: the frame a hero wears is a card slid in under the hero's own card; a tap on the hero shows both
 (()=>{
 const ID={sand:901,ward:902,sage:903,king:904},now={};
