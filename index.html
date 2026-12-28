@@ -1003,7 +1003,7 @@ i.flame{clip-path:inset(3px)}
 <canvas id="gl"></canvas>
 <canvas id="fx"></canvas>
 <script src="art2.js"></script>
-<script src="art3.js"></script><script src="art4.js"></script><script src="eonult.js" defer></script><script src="tune.js"></script>
+<script src="art3.js"></script><script src="art4.js"></script><script src="tune.js"></script>
 <script>
 let PACE=1;const DUEL=1.05,CAST=.88,setTimeout=(f,ms=0,...a)=>window.setTimeout(f,ms*PACE,...a);
 {const A_=Element.prototype.animate;if(A_)Element.prototype.animate=function(k,o){if(PACE!==1){o=typeof o==='number'?{duration:o}:{...o};if(o.duration)o.duration*=PACE;if(o.delay)o.delay*=PACE}return A_.call(this,k,o)}}
@@ -2936,7 +2936,7 @@ async function lordUlt(p,k,foes,mine,h){const g=G,e=foe(p),top=(l,n)=>[...l].sor
 const brisk=f=>async function(...a){const mine=PACE===DUEL;if(mine)PACE=CAST;try{return await f(...a)}finally{if(mine&&PACE===CAST)PACE=DUEL}};
 play=brisk(play);skill=brisk(skill);ultimate=brisk(ultimate);
 async function ultimate(p){if(!p)tally('ult');const g=G,q=G.p[p],e=foe(p),k=q.ultk,[name,desc]=ULTS[k],h=q.hero.h;why(`ไม้ตาย “${name}”`,q.hero.id);q.ult=0;say(`★ ${name}: ${desc}`);
- SFX.rare();const film_=window.EONFILM&&EONFILM.can(q)?EONFILM.play(q.hero,name,desc):null;if(film_)await film_;else{HEROCINE(q.hero,name,desc,h,p);setTimeout(()=>{quake();noise(.9,.5,900,50)},350);setTimeout(()=>quake(1.6),1650);await wait(2000);}if(g!==G)return;
+ HEROCINE(q.hero,name,desc,h,p);SFX.rare();await wait(2150);if(g!==G)return;
  const mine=units(p),foes=[...units(e)],side=p?'#r10':'#r00',other=p?'#r00':'#r10';
  if(k!=='eon')flare($(['storm','freeze','drain','poison','execute','tide','sever','stars'].includes(k)?other:side),'circle',h,420);quake();
  if(k!=='eon')glUltimate(p,{griffin:'pack',execute:'drain',tide:'freeze',rewind:'revive',clone:'revive',sever:'drain'}[k]||k,h);
@@ -3581,80 +3581,75 @@ window.FRAME={
  paint(){if(!G)return;for(const p of[0,1]){const el=$('#h'+p);if(!el)continue;const k=G.p[p].frame||'';let f=el.querySelector(':scope>.hfr');if(!k){f&&f.remove();continue}const host=el.querySelector('.port')||el;f=host.querySelector('.hfr');if(!f){f=document.createElement('i');f.className='hfr';host.append(f)}if(f._k!==k){f._k=k;f.style.backgroundImage=`url(${worn[k]})`;f.style.setProperty('--h',FRAMES[k][2])}}}};
 })();
 </script><style>
-.eon_{position:fixed;inset:0;z-index:96;background:#04020a;overflow:hidden;animation:eon_in .16s ease-out}
-@keyframes eon_in{from{opacity:0;transform:scale(1.12)}}
-.eon_ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.eon_ .ed{mix-blend-mode:screen}
-.eon_ .en{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:9%;max-width:46%;color:#fff;pointer-events:none}
-.eon_ small{display:block;font-size:13px;color:#ffe9b0;text-shadow:0 0 6px #000,0 0 6px #000}
-.eon_ h3{margin:2px 0 6px;font-size:clamp(24px,5vw,42px);font-weight:900;line-height:1.15;text-shadow:0 0 6px #000,0 0 16px #9a5cff,0 0 34px #9a5cff,0 3px 0 #2a0e66}
-.eon_ p{margin:0;font-size:12px;line-height:1.5;background:#08041acc;border-left:3px solid #b98cff;border-radius:6px;padding:5px 10px}
-.eon_ em{position:absolute;right:14px;bottom:10px;font-size:11px;color:#fff9;text-shadow:0 0 4px #000;pointer-events:none}
-</style><script>// v79: Aeon's ultimate plays the user's own sixteen key pictures as one smooth film: each picture keeps moving, the next
-// one grows out of it along the measured motion, with flashes, shock rings and arcane dust on the beats
+.ulc{position:fixed;inset:0;z-index:96;overflow:hidden}
+.ulc>i,.ulc>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ulc .ud{background:radial-gradient(ellipse at 50% 46%,hsl(var(--h),70%,12%) 0,#030209 75%);opacity:0}
+.ulc .uf{mix-blend-mode:screen}
+.ulc .uw{position:absolute;inset:0;pointer-events:none}
+.ulc .uc{position:absolute;left:0;top:0;width:150px;height:208px;will-change:transform}
+.ulc .uc .card{position:relative!important;width:150px!important;height:208px!important;margin:0!important;transform:none!important;translate:none!important;rotate:none!important;box-shadow:0 0 0 3px hsl(var(--h),100%,75%),0 0 26px hsl(var(--h),100%,55%);border-radius:10px}
+.ulc .uc.gg{mix-blend-mode:screen}
+.ulc .ux{background:radial-gradient(circle at 50% 46%,#fff 0,hsl(var(--h),100%,70%) 38%,#0000 78%);opacity:0;mix-blend-mode:screen}
+.ulc .ut{position:absolute;left:50%;bottom:3%;width:max-content;max-width:92%;text-align:center;color:#fff;opacity:0;pointer-events:none}
+.ulc h3{margin:0;font-size:clamp(24px,5.4vw,44px);font-weight:900;line-height:1.15;text-shadow:0 0 6px #000,0 0 16px hsl(var(--h),100%,60%),0 0 34px hsl(var(--h),100%,55%),0 3px 0 hsl(var(--h),90%,22%)}
+.ulc p{margin:2px auto 0;max-width:560px;font-size:11px;line-height:1.45;background:#05030cd0;border-radius:6px;padding:3px 10px}
+</style><script>// v80: a hero's ultimate is that hero's own card: it leaps out of the portrait to the middle of the field, gathers power
+// until it shakes, rears back and slams down
 (()=>{
-const HERO=457,N=16;
-// seconds each picture owns, and the beats that flash
-const DUR=[.46,.26,.24,.22,.22,.24,.34,.22,.22,.2,.2,.2,.24,.24,.3,.62],FLASH={0:.55,5:.6,10:.5,12:.8,15:1};
-const AT=[];let T=0;for(const d of DUR){AT.push(T);T+=d}
-let IMG=null,FLOW=null,ready=null;
-const load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
-function prepare(){if(!ready&&window.EONULT)ready=Promise.all([Promise.all(EONULT.f.map(load)),Promise.all(EONULT.v.map(load))]).then(([a,b])=>{IMG=a;FLOW=b;return true}).catch(()=>false);return ready}
-addEventListener('load',()=>setTimeout(prepare,1200));
-const VS='attribute vec2 a;varying vec2 u;void main(){u=a*vec2(.5,-.5)+.5;gl_Position=vec4(a,0,1);}';
-const FS=`precision highp float;varying vec2 u;uniform sampler2D A,B,F,R;uniform float x,t,m,trust,flash,za,zb,shock;uniform vec2 C,pa,pb;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-vec2 cover(vec2 q){return (q-.5)*C+vec2(.5,.43);}
-void main(){
- vec2 q=cover(u);vec2 d=q-vec2(.5,.46);float r=length(d*vec2(1.5,1.));
- q+=normalize(d+1e-4)*sin((r-shock*1.3)*38.)*.018*exp(-pow((r-shock*1.3)*9.,2.))*step(.001,shock)*(1.-shock);
- float e=smoothstep(0.,1.,x);
- vec2 fa=(texture2D(F,q).rg*2.-1.)*m*trust,fb=(texture2D(R,q).rg*2.-1.)*m*trust;
- vec2 ua=(q-.5-pa)/za+.5-fa*e, ub=(q-.5-pb)/zb+.5-fb*(1.-e);
- float k=smoothstep(.18,.82,x+(n(q*vec2(7.,5.)+t*.7)-.5)*.45*sin(x*3.14159));
- vec3 ca=vec3(0),cb=vec3(0);float blur=sin(x*3.14159)*.035*(1.-trust*.6);
- for(int i=0;i<5;i++){float s=1.-blur*float(i)/4.;ca+=texture2D(A,(ua-.5)*s+.5).rgb;cb+=texture2D(B,(ub-.5)*(2.-s)+.5).rgb;}
- vec3 c=mix(ca,cb,k)/5.;
- float l=dot(c,vec3(.3,.6,.1));c+=vec3(.55,.3,1.)*pow(l,3.)*.22*(.6+.4*sin(t*9.));
- vec2 dd=u-.5;float a=atan(dd.y,dd.x);c+=vec3(.6,.45,1.)*pow(n(vec2(a*22.,t*9.)),7.)*smoothstep(.25,.7,length(dd))*1.4*sin(x*3.14159);
- c+=vec3(.92,.85,1.)*flash*(1.-.45*length(dd));
- c*=1.-.45*smoothstep(.45,.85,length(dd));
- gl_FragColor=vec4(c,1.);}`;
-function film(hero,name,desc){
- const m=document.createElement('div');m.className='eon_';m.innerHTML=`<canvas class="ev"></canvas><canvas class="ed"></canvas><div class="en"><small>${hero.n}</small><h3>${name}</h3><p>${desc}</p></div><em>แตะเพื่อข้าม</em>`;
- document.body.append(m);
- const cv=m.querySelector('.ev'),dv=m.querySelector('.ed'),gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl){m.remove();return false}
- const dpr=Math.min(devicePixelRatio||1,2),W=cv.width=Math.min(1280,Math.round(innerWidth*dpr)),H=cv.height=Math.round(W*innerHeight/innerWidth);dv.width=innerWidth;dv.height=innerHeight;const g=dv.getContext('2d');
- const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(P);
- if(!gl.getProgramParameter(P,gl.LINK_STATUS)){window.EON_ERR=gl.getProgramInfoLog(P);m.remove();return false}
- gl.useProgram(P);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const la=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
- const tex=img=>{const o=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o);for(const[k,v]of[['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);return o};
- const TI=IMG.map(tex),TF=FLOW.map(tex),still_=tex(new ImageData(new Uint8ClampedArray([128,128,0,255]),1,1));
- const U={};for(const k of['A','B','F','R','x','t','m','trust','flash','za','zb','shock','C','pa','pb'])U[k]=gl.getUniformLocation(P,k);['A','B','F','R'].forEach((k,i)=>gl.uniform1i(U[k],i));
- // cover the screen, but never cut away more than a third of the picture
- const ia=EONULT.w/EONULT.h,sa=W/H,cy=Math.max(.72,ia/sa);gl.uniform2f(U.C,sa/ia*cy,cy);gl.uniform1f(U.m,EONULT.m);gl.viewport(0,0,W,H);
- const D=Array.from({length:60},()=>({a:Math.random()*6.283,r:Math.random(),v:.4+Math.random(),s:.6+Math.random()*2.4}));
- const cam=i=>[(i%3-1)*.012,(i%2?1:-1)*.008];let t0=0,done=false,raf=0;
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);m.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});setTimeout(()=>{m.remove();gl.getExtension('WEBGL_lose_context')?.loseContext()},240)};
- m.addEventListener('pointerdown',e=>{e.stopPropagation();if(performance.now()-t0>500)end()});
- function draw(sec){const t=Math.min(sec,T-.001);let i=N-1;while(i&&AT[i]>t)i--;const j=Math.min(i+1,N-1),f=(t-AT[i])/DUR[i];
-  const x=i===j?0:Math.max(0,(f-.34)/.66),push=v=>1.02+.075*v;
-  [TI[i],TI[j],i<N-1?TF[i*2]:still_,i<N-1?TF[i*2+1]:still_].forEach((o,k)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,o)});
-  const ca=cam(i),cb=cam(j);gl.uniform1f(U.x,x);gl.uniform1f(U.t,sec);gl.uniform1f(U.trust,i<N-1?EONULT.t[i]:0);gl.uniform1f(U.za,push((f+.5)/1.5));gl.uniform1f(U.zb,push((x*.5)/1.5)+.045*(1-x));
-  gl.uniform2f(U.pa,ca[0]*f,ca[1]*f);gl.uniform2f(U.pb,cb[0]*(x-1)*.4,cb[1]*(x-1)*.4);
-  let fl=0,sk=0;for(const k in FLASH){const d=sec-AT[k];if(d>=0&&d<.3)fl=Math.max(fl,FLASH[k]*Math.pow(1-d/.3,2));if(+k&&d>=0&&d<.6)sk=Math.max(.001,d/.6)}
-  gl.uniform1f(U.flash,fl+Math.max(0,sec-T+.14)*4);gl.uniform1f(U.shock,sk);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  const w=dv.width,h=dv.height;g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter';
-  for(const q of D){const l=(sec*.55*q.v+q.r)%1,rr=(.06+l*.75)*w,px=w/2+Math.cos(q.a+l*.7)*rr,py=h*.48+Math.sin(q.a+l*.7)*rr*.62;g.strokeStyle=`rgba(${190+q.s*20|0},150,255,${Math.sin(l*3.14159)*.75})`;g.lineWidth=q.s*(.4+l);g.beginPath();g.moveTo(px,py);g.lineTo(px-Math.cos(q.a+l*.7)*26*l,py-Math.sin(q.a+l*.7)*16*l);g.stroke()}}
- m._draw=draw;m._end=end;
- const tick=now=>{if(done)return;t0=t0||now;const sec=(now-t0)/1000;if(sec>=T){end();return}draw(sec);raf=requestAnimationFrame(tick)};
- raf=requestAnimationFrame(tick);
- const n=m.querySelector('.en');n.animate([{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none',offset:.08},{opacity:1,offset:.45},{opacity:0,offset:.56},{opacity:0}],{duration:T*1000,fill:'both'});
- const beat=(k,f)=>setTimeout(()=>{if(!done&&m.isConnected)f()},AT[k]*1000);beat(5,()=>sfx('time'));beat(12,()=>{quake(1.4);noise(.9,.5,900,50)});beat(15,()=>quake(1.8));
- return true}
-window.EONFILM={length:T*1000,can:q=>q.hero.id===HERO&&!!IMG&&!(typeof still!=='undefined'&&still),
- // resolves when the film is over or skipped
- play(hero,name,desc){if(!film(hero,name,desc))return null;return new Promise(ok=>{const c=setInterval(()=>{if(!document.querySelector('.eon_')){clearInterval(c);ok()}},80)})},prepare};
+const R=(a,b)=>a+Math.random()*(b-a),cl=v=>v<0?0:v>1?1:v,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},out=x=>1-Math.pow(1-cl(x),3),mix=(a,b,k)=>a+(b-a)*k;
+const LEN=2.15,HIT=1.08;
+window.HEROCINE=(hero,name,desc,h,p)=>{
+ const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.45,m=document.createElement('div');m.className='ulc';m.style.setProperty('--h',h);
+ m.innerHTML=`<i class="ud"></i><canvas class="ub"></canvas><div class="uw"><div class="uc gg"></div><div class="uc gg"></div><div class="uc main"></div></div><canvas class="uf"></canvas><div class="ut"><h3>${name}</h3><p>${desc}</p></div><i class="ux"></i>`;
+ const cards=[...m.querySelectorAll('.uc')];cards.forEach(d=>{const k=cardEl(hero);k.classList.remove('off');d.append(k)});document.body.append(m);
+ const[g2,g1,main]=cards,bk=m.querySelector('.ub'),fr=m.querySelector('.uf'),r=Math.min(devicePixelRatio||1,2);for(const c of[bk,fr]){c.width=W*r;c.height=H*r}
+ const B=bk.getContext('2d'),F=fr.getContext('2d');B.scale(r,r);F.scale(r,r);
+ const S=Math.min(H*.66/208,1.9),from=(()=>{const e=document.getElementById('h'+p);if(!e)return[cx,p?0:H];const b=e.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]})(),dir=p?-1:1;
+ const IN=Array.from({length:90},()=>({a:R(0,6.283),r:R(0,1),v:R(.8,1.7),s:R(1,3.4)})),DEB=Array.from({length:46},()=>({a:R(0,6.283),v:R(.35,1),s:R(3,11),spin:R(-9,9)})),
+  CR=Array.from({length:13},(_,i)=>{const a=i/13*6.283+R(-.2,.2);let x=0,y=0;const pts=[[0,0]];for(let k=1;k<=6;k++){const l=R(.05,.11)*W;x+=Math.cos(a+R(-.6,.6))*l;y+=Math.sin(a+R(-.6,.6))*l*.42;pts.push([x,y])}return pts});
+ const col=(l,a)=>`hsla(${h},100%,${l}%,${a})`;
+ function bolt(g,x1,y1,x2,y2,w,a){const n=9,pts=[[x1,y1]];for(let i=1;i<n;i++){const k=i/n,j=(1-Math.abs(k-.5)*2)*34+6;pts.push([mix(x1,x2,k)+R(-j,j),mix(y1,y2,k)+R(-j,j)])}pts.push([x2,y2]);
+  for(const[lw,c]of[[w*4,col(55,a*.28)],[w*2,col(66,a*.8)],[w*.8,`rgba(255,255,255,${a})`]]){g.strokeStyle=c;g.lineWidth=lw;g.lineJoin='round';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}}
+ // where the card is at a moment: [x,y,scale,tilt,turn,roll]
+ function pose(t){
+  if(t<.34){const k=out(t/.34);return[mix(from[0],cx,k),mix(from[1],cy,k)-Math.sin(k*3.1416)*H*.16,mix(.22,S,k),0,(1-k)*540*dir,(1-k)*-28*dir]}
+  if(t<.86){const k=(t-.34)/.52,sh=k*k*7;return[cx+R(-sh,sh),cy-k*H*.045+Math.sin(k*9)*2+R(-sh,sh),S*(1+.06*k),-6*k,Math.sin(k*7)*7*(1-k),R(-sh,sh)*.18]}
+  if(t<HIT){const k=(t-.86)/(HIT-.86),a=ss(0,.62,k),b=ss(.62,1,k);return[cx,cy-H*.045-a*H*.08+b*H*.13,S*(1.06-.14*a+.5*b),-6-26*a+38*b,0,0]}
+  if(t<1.78){const k=t-HIT,sh=13*Math.exp(-k*9);return[cx+R(-sh,sh),mix(cy+H*.005,cy,out(k/.35))+R(-sh,sh),S*(1.04+.36*Math.exp(-k*11)+k*.035),6*Math.exp(-k*8)*Math.cos(k*30),Math.sin(k*4)*4,0]}
+  const k=ss(1.78,LEN,t);return[cx+dir*k*k*W*.05,cy-k*k*H*.95,S*(1.06)*(1-.45*k),22*k,0,0]}
+ const tf=(el,q,alpha,sx=1,sy=1)=>{el.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-50%) perspective(700px) rotateX(${q[3]}deg) rotateY(${q[4]}deg) rotate(${q[5]}deg) scale(${q[2]*sx},${q[2]*sy})`;el.style.opacity=alpha};
+ function draw(t){
+  const q=pose(t),charge=ss(.3,.95,t),after=t>=HIT?t-HIT:-1,fade=1-ss(1.8,LEN,t),x=q[0],y=q[1],cw=75*q[2],ch=104*q[2];
+  m.querySelector('.ud').style.opacity=ss(0,.2,t)*fade*.86;
+  const stretch=t>1.8?1+ss(1.8,LEN,t)*.8:1;tf(main,q,fade<.4?fade*2.5:1,1/Math.sqrt(stretch),stretch);
+  const moving=t<.34||(t>.95&&t<HIT+.1)||t>1.8;tf(g1,pose(Math.max(0,t-.045)),moving?.45*fade:0);tf(g2,pose(Math.max(0,t-.09)),moving?.22*fade:0);
+  if(after>=0&&after<.3){const d=(1-after/.3)*26;g1.style.opacity=g2.style.opacity=.6*(1-after/.3);g1.style.transform+=` translateX(${-d}px)`;g2.style.transform+=` translateX(${d}px)`}
+  main.style.filter=`brightness(${1+charge*.35*(1-ss(HIT+.1,HIT+.4,t))+(after>=0?Math.max(0,.9-after*5):0)}) drop-shadow(0 0 ${10+charge*30}px hsl(${h},100%,60%))`;
+  for(const g of[B,F]){g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';g.lineCap='round'}
+  // behind: glow, turning light, the seal on the ground
+  const gy=cy+104*S*.56,glow=Math.max(charge,after>=0?1:0)*fade;
+  let gr=B.createRadialGradient(x,y,0,x,y,H*.9);gr.addColorStop(0,col(62,.55*glow));gr.addColorStop(.35,col(45,.22*glow));gr.addColorStop(1,col(30,0));B.fillStyle=gr;B.fillRect(0,0,W,H);
+  B.save();B.translate(x,y);B.rotate(t*1.5*dir);for(let i=0;i<14;i++){B.rotate(6.283/14);B.fillStyle=col(70,(.05+(i%3)*.03)*glow*(after>=0?1.8:1));B.beginPath();B.moveTo(0,0);B.lineTo(W,-12-(i%4)*13);B.lineTo(W,12+(i%4)*13);B.fill()}B.restore();
+  B.save();B.translate(cx,gy);B.scale(1,.3);B.strokeStyle=col(72,charge*fade*.9);for(const[rr,w,sp,n]of[[1,5,1.6,7],[.74,3,-2.4,5],[1.24,2,.8,11]]){B.lineWidth=w;for(let i=0;i<n;i++){const a=i/n*6.283+t*sp;B.beginPath();B.arc(0,0,75*S*1.25*rr*(.6+.4*charge),a,a+6.283/n*.62);B.stroke()}}B.restore();
+  if(after>=0){ // cracks of light split the ground, shock rings run out
+   const k=out(after/.22),a=(1-ss(.35,.8,after))*fade;B.save();B.translate(cx,gy);for(const pts of CR){const n=1+k*(pts.length-2);for(const[w,c]of[[9,col(55,.3*a)],[3.5,col(75,.95*a)],[1.2,`rgba(255,255,255,${a})`]]){B.strokeStyle=c;B.lineWidth=w;B.beginPath();B.moveTo(0,0);for(let i=1;i<=n;i++)B.lineTo(pts[i][0],pts[i][1]);B.stroke()}}B.restore();
+   for(const[d,w]of[[0,16],[.08,8],[.19,4]]){const u=(after-d)/.55;if(u<0||u>1)continue;const rad=out(u)*W*.72;F.strokeStyle=col(78,(1-u)*.85);F.lineWidth=w*(1-u)+1;F.beginPath();F.ellipse(cx,cy+H*.05,rad,rad*.52,0,0,6.283);F.stroke()}
+   for(const d of DEB){const u=after*d.v*2.2,px=cx+Math.cos(d.a)*u*W*.45,py=gy+Math.sin(d.a)*u*H*.35-u*H*.3+u*u*H*.42;F.save();F.translate(px,py);F.rotate(d.spin*after);F.fillStyle=col(60+d.s*3,cl(1-after*1.35));F.beginPath();F.moveTo(-d.s,0);F.lineTo(0,-d.s*.5);F.lineTo(d.s,d.s*.2);F.lineTo(0,d.s*.6);F.fill();F.restore()}
+   // a pillar of power
+   const pa=Math.exp(-after*3.2)*fade,pw=cw*(1.5+after);gr=B.createLinearGradient(cx-pw,0,cx+pw,0);gr.addColorStop(0,col(60,0));gr.addColorStop(.5,`rgba(255,255,255,${pa*.85})`);gr.addColorStop(.32,col(65,pa*.6));gr.addColorStop(.68,col(65,pa*.6));gr.addColorStop(1,col(60,0));B.fillStyle=gr;B.fillRect(cx-pw,0,pw*2,gy+10)}
+  // power rushing in, then flying out
+  for(const s of IN){if(t<HIT){const l=1-((t*1.5*s.v+s.r)%1),rad=40+l*H*.95,a=s.a+l*.8;if(charge<=0)continue;F.strokeStyle=col(76,(1-l)*charge);F.lineWidth=s.s*(1-l*.5);F.beginPath();F.moveTo(x+Math.cos(a)*rad,y+Math.sin(a)*rad*.8);F.lineTo(x+Math.cos(a)*(rad+34*l+8),y+Math.sin(a)*(rad+34*l+8)*.8);F.stroke()}
+    else{const rad=out(after*s.v*1.15)*W*.62+30,al=cl(1-after*1.25)*fade;F.strokeStyle=col(80,al);F.lineWidth=s.s;F.beginPath();F.moveTo(cx+Math.cos(s.a)*rad,cy+Math.sin(s.a)*rad*.62);F.lineTo(cx+Math.cos(s.a)*(rad*.8),cy+Math.sin(s.a)*(rad*.8)*.62);F.stroke()}}
+  // lightning round the card
+  if(t>.42&&t<1.75){const n=t<HIT?1+Math.floor(charge*3):after<.25?7:2;for(let i=0;i<n;i++){const side=Math.random()<.5?-1:1,ex=x+side*cw*R(.9,1),ey=y+R(-ch,ch)*.9;
+    if(after>=0&&after<.25)bolt(F,x,y,cx+R(-.5,.5)*W,cy+R(-.55,.55)*H,2.4,(1-after/.25));else bolt(F,ex,ey,ex+side*R(20,80),ey+R(-90,90),1.3,fade*R(.5,1))}}
+  // flames of aura licking up the sides
+  if(charge>0&&fade>0)for(let i=0;i<34;i++){const l=(t*1.6+i*.137)%1,side=i%2?1:-1,px=x+side*(cw*.98+Math.sin(l*9+i)*7)*(1-l*.25),py=y+ch-l*ch*2.3,sz=(1-l)*13*charge+2;gr=F.createRadialGradient(px,py,0,px,py,sz);gr.addColorStop(0,col(80,.75*(1-l)*fade));gr.addColorStop(1,col(50,0));F.fillStyle=gr;F.fillRect(px-sz,py-sz,sz*2,sz*2)}
+  const fl=after>=0?Math.max(0,1-after/.2):0;m.querySelector('.ux').style.opacity=fl*.85;
+  const tx=m.querySelector('.ut'),tk=ss(HIT+.02,HIT+.2,t);tx.style.opacity=tk*fade;tx.style.transform=`translateX(-50%) scale(${1+(1-out(tk))*1.6})`}
+ let t0=0,done=false;const end=()=>{done=true;m.remove()};m._draw=draw;m._end=end;
+ const tick=now=>{if(done)return;t0=t0||now;const t=(now-t0)/1000;if(t>=LEN){end();return}draw(t);requestAnimationFrame(tick)};draw(0);requestAnimationFrame(tick);
+ const at=(s,f)=>setTimeout(()=>{if(!done&&m.isConnected)f()},s*1000);
+ at(.02,()=>sfx('charge',0,.9,.7));at(HIT,()=>{quake(2);noise(.9,.6,700,40);sfx('armor',0,1)});at(HIT+.14,()=>quake(1.3))};
 })();
 </script></body></html>
