@@ -4037,7 +4037,8 @@ if(window.ART5)Object.defineProperties(ARTS,Object.getOwnPropertyDescriptors(laz
 for(const c of NEW){if(BY[c.id])continue;CARDS.push(c);BY[c.id]=c;if(!FULL.includes(c.id))FULL.push(c.id);
  const k=c.kw;c.burn=/[HM]/.test(k)?'heal':/G/.test(k)?'armor':/[CTK]/.test(k)?'atk':''}
 // handed out once, two of each, like the other sets
-window.set12=()=>{if(SAVE.set12)return;SAVE.set12=1;NEW.forEach(c=>{give(c.id);give(c.id)});persist()};
+const grant=(k,f)=>{if(SAVE[k])return;const l=NEW.filter(f);if(!l.length)return;SAVE[k]=1;l.forEach(c=>{give(c.id);give(c.id)});persist()};
+window.set12=()=>{grant('set12',c=>c.id<=1024);grant('set13',c=>c.id>1024)};
 window.setTimeout(()=>window.set12(),50);
 // strength = mana cost (how big the body is) + rarity (how special the ability is)
 const TIERS=['N','R','SR','SSR','UR'];
