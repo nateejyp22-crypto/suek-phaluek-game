@@ -4029,6 +4029,21 @@ box-shadow:inset 0 0 3px 1px color-mix(in srgb,var(--rk) 62%,transparent),inset 
 .modal .card>.rk96,.cine .card>.rk96{box-shadow:inset 0 0 6px 2px color-mix(in srgb,var(--rk) 62%,transparent),inset 0 0 18px 4px color-mix(in srgb,var(--rk) 40%,transparent),inset 0 0 40px 6px color-mix(in srgb,var(--rk) 20%,transparent),inset 0 -60px 50px -34px color-mix(in srgb,var(--rk) 55%,transparent),0 0 22px 3px color-mix(in srgb,var(--rk) 48%,transparent)}
 .modal .card>.rk96::before,.cine .card>.rk96::before{padding:2px}
 .modal .card>.rk96::after,.cine .card>.rk96::after{width:13px;height:13px}
+.mj97,.em97{position:absolute;inset:0;pointer-events:none;font-style:normal;border-radius:inherit}
+.mj97{z-index:-1}.maj97{isolation:isolate}
+.mj97>s{position:absolute;inset:-5px;border-radius:14px;text-decoration:none;box-shadow:0 0 5px 1px #fff6d8,0 0 13px 4px var(--mj),0 0 28px 8px color-mix(in srgb,var(--mj) 55%,transparent);animation:mj97 2.6s ease-in-out infinite alternate}
+.mj97>b{position:absolute;left:50%;top:44%;width:215%;aspect-ratio:1;translate:-50% -50%;opacity:.62;background:repeating-conic-gradient(from 0deg,transparent 0 9deg,color-mix(in srgb,var(--mj) 75%,#fff) 13deg,transparent 17deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 48%,#0005 72%,transparent 96%);mask:radial-gradient(closest-side,#000 48%,#0005 72%,transparent 96%);animation:mjr97 38s linear infinite}
+.em97{z-index:4;overflow:hidden}.em97>u{position:absolute;bottom:4%;width:3px;height:3px;border-radius:50%;background:#fffbe6;box-shadow:0 0 5px 2px var(--mj);opacity:0;animation:em97 4.6s linear infinite}
+.modal .em97>u,.cine .em97>u{width:5px;height:5px;box-shadow:0 0 9px 3px var(--mj)}
+@keyframes mj97{from{opacity:.6}to{opacity:1}}@keyframes mjr97{to{rotate:360deg}}@keyframes em97{0%{transform:none;opacity:0}15%{opacity:1}70%{opacity:.8}100%{transform:translate(6px,var(--ey,-96px));opacity:0}}
+.modal .em97,.cine .em97{--ey:-250px}
+.mj97>b{display:none}.modal .mj97>b,.cine .mj97>b{display:block}.modal .sheet{position:relative;z-index:1}
+#app .board .maj97{overflow:visible!important}
+.board .mj97>s{inset:-3px;border-radius:9px;box-shadow:0 0 3px 1.5px #fff6d8,0 0 8px 3px var(--mj),0 0 15px 4px color-mix(in srgb,var(--mj) 60%,transparent)}
+.maj97>.fx,.maj97>.aura{display:none!important}
+.em97::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 7px 1px color-mix(in srgb,var(--mj) 48%,transparent),inset 0 0 2px 1px #fff3c9aa;animation:mj97 2.6s ease-in-out infinite alternate}
+#hand .mj97>s{inset:-3px;box-shadow:0 0 4px 1px #fff6d8,0 0 11px 3px var(--mj)}#hand .card.off .mj97{opacity:.35}#hand .card.off .em97{display:none}
+@media (prefers-reduced-motion:reduce){.mj97>s,.mj97>b,.em97>u,.em97::before{animation:none}}
 .card .urb{display:none!important}
 @media (orientation:landscape) and (max-height:520px){.modal{padding:6px;gap:8px}.modal>.card{width:188px!important;height:282px!important}.modal>.sheet{max-height:calc(100dvh - 68px);overflow-y:auto}}</style><script>// v96: strength tiers on every card, new unit cards, their pictures
 (()=>{
@@ -4048,6 +4063,10 @@ window.rank96=c=>{if(c.ur||c.sig)return c.tag==='SSR'?'SSR':'UR';if(c.tag==='SSR
 // shown on the card as colour only: a lit inner edge and a small gem, weakest to strongest
 window.RANK96={N:['#2fd45c','เขียว'],R:['#2f97ff','ฟ้า'],SR:['#b050ff','ม่วง'],SSR:['#ffc62e','ทอง'],UR:['#ff2d45','แดง']};
 window.rankRow96=c=>{const k=rank96(c),n=TIERS.indexOf(k)+1;return`<b style="color:${RANK96[k][0]};text-shadow:0 0 6px ${RANK96[k][0]}">◆</b> สี${RANK96[k][1]} · ขั้น ${n} จาก 5`};
-const ce=cardEl;cardEl=function(c,unit,p){const d=ce(c,unit,p);if(!unit&&c){const i=document.createElement('i');i.className='rk96';i.style.setProperty('--rk',RANK96[rank96(c)][0]);d.append(i)}return d};
+const MAJ97={1025:168,1026:44,1027:350,1028:196,1029:24,1030:225,1031:135,1032:42};
+const ce=cardEl;cardEl=function(c,unit,p){const d=ce(c,unit,p);if(!unit&&c){const i=document.createElement('i');i.className='rk96';i.style.setProperty('--rk',RANK96[rank96(c)][0]);d.append(i)}
+ // the Starfall Crypt set stands out: rays and a halo behind the card, slow embers rising inside it
+ if(c&&c.id>=1025&&c.id<=1032){d.classList.add('maj97');d.style.setProperty('--mj',`hsl(${MAJ97[c.id]} 95% 62%)`);const m=document.createElement('i');m.className='mj97';m.innerHTML='<b></b><s></s>';d.append(m);const e=document.createElement('i');e.className='em97';e.innerHTML=[14,34,58,80].map((x,k)=>`<u style="left:${x}%;animation-delay:-${(k*1.15+c.id%5*.3).toFixed(2)}s"></u>`).join('');d.append(e)}
+ return d};
 })();
 </script></body></html>
